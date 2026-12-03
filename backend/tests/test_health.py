@@ -1,7 +1,6 @@
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from payment_monitor.main import app
 
+from payment_monitor.main import app
 
 client = TestClient(app)
 
