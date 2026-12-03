@@ -3,9 +3,6 @@ name = "payment-monitor"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-authors = [
-    { name = "joshishardul19", email = "yo.shardul@gmail.com" }
-]
 requires-python = ">=3.14"
 dependencies = [
     "fastapi[standard]>=0.165.0",
@@ -24,3 +21,6 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.ruff.lint.isort]
+known-first-party = ["payment_monitor"]
