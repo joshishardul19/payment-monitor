@@ -256,7 +256,7 @@ Free-tier limits change often, so each one is checked again when we reach that m
 
 &#91;embedded content: release plan · 7 milestones, each with an exit gate\]
 
-![Image](./roadmap.png)   
+![Image](./roadmap.png)  
 
 A milestone closes only when its exit gate is met. Dates will be set after M1, once we know our working pace.
 

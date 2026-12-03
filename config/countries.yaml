@@ -1,0 +1,14 @@
+# Country rules for the app. Adding a country = adding an entry here (ADR-0002).
+# currency: ISO 4217 code · timezone: IANA name · locale: BCP 47 tag
+countries:
+  IN:
+    currency: INR
+    timezone: Asia/Kolkata
+    locale: en-IN
+    payment_methods: [cash, card, upi]
+  SG:
+    currency: SGD
+    timezone: Asia/Singapore
+    locale: en-SG
+    # payway: unconfirmed, see PRD open questions
+    payment_methods: [cash, card, paynow, payway, apple_pay, paypal]
