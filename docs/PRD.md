@@ -1,6 +1,6 @@
 # Multi-Currency Payment Monitor
 
-Dec 1, 2026 · @Shardul
+Dec 1, 2026 · @Shardul · Last updated Dec 4, 2026
 
 ## Summary
 
@@ -8,10 +8,11 @@ We will build a web app that shows each user's transactions in one widget, acros
 
 | Field | Value |
 | --- | --- |
-| Version | 0.1 |
-| Status | Draft, under review |
+| Version | 0.2 |
+| Status | Approved (Dec 4, 2026) |
 | Product owner | @Shardul |
-| Platform | Web app for desktop and mobile browsers (assumed; see Open questions) |
+| Platform | Web app for desktop and mobile browsers; the widget is a card on the dashboard |
+| Source of truth | This file (`docs/PRD.md`). Changes go through pull requests |
 | Data | Dummy data only; no real bank, card or wallet connections |
 | Countries in v1 | India, Singapore |
 
@@ -83,7 +84,7 @@ v1 supports 2 countries and 7 distinct payment methods. Each method belongs to o
 | Card (debit or credit) | IN, SG | card | Card network and last 4 digits only |
 | UPI | IN | bank\_transfer | Masked UPI ID, for example a•••@okbank |
 | PayNow | SG | bank\_transfer | Masked proxy (mobile number or UEN) |
-| PayWay | SG | to be confirmed | To be confirmed; see Open questions |
+| NETS | SG | card | NETS card (last 4 digits) or NETS QR; no full card number |
 | Apple Pay | SG | wallet | Underlying card network and last 4 digits, if known |
 | PayPal | SG | wallet | Masked account email |
 
@@ -102,12 +103,12 @@ countries:
     currency: SGD
     timezone: Asia/Singapore
     locale: en-SG
-    payment_methods: [cash, card, paynow, payway, apple_pay, paypal]
+    payment_methods: [cash, card, paynow, nets, apple_pay, paypal]
 ```
 
 ## Functional requirements
 
-Six Must stories make up the MVP. Should and Could stories follow in later milestones. Priorities use MoSCoW and can be changed in the Priority column.
+Seven Must stories make up the MVP. Should and Could stories follow in later milestones. Priorities use MoSCoW and can be changed in the Priority column.
 
 | ID | Priority | User story | Acceptance criteria |
 | --- | --- | --- | --- |
@@ -117,11 +118,11 @@ Six Must stories make up the MVP. Should and Could stories follow in later miles
 | FR-04 | Must | As a user, I see spending by category and by payment method for a day, week or month | Category totals add up to the overall total exactly |
 | FR-05 | Must | As a demo user, I can switch between seeded users | Each user sees only their own transactions, and an automated test checks this |
 | FR-06 | Must | As a developer, I can regenerate the same dummy data from a seed | The same seed always produces identical rows |
-| FR-07 | Should | As a user, I can add a cash transaction by hand | Amount must be above zero; currency must match the chosen country |
+| FR-07 | Must | As a user, I can add a cash transaction by hand | Amount must be above zero; currency must match the chosen country |
 | FR-08 | Should | As a user, I see failed and pending payments highlighted | Status shown with text and icon, not colour alone |
 | FR-09 | Should | As a user, I can ask the assistant about my spending in plain English | Answers cite the transactions or totals used; the assistant never invents a transaction |
 | FR-10 | Should | As a user, I am alerted to unusual transactions | Flags a payment over 3× my usual amount at that merchant or category |
-| FR-11 | Could | As a user, I see a map of where my transactions happened | Pins grouped by city; tapping a pin lists its transactions |
+| FR-11 | Could | As a user, I see a map of where my transactions happened | Pins grouped by city; tapping a pin lists its transactions. Location (city, lat, lng) is stored on every transaction from M2, so the map can be added later |
 | FR-12 | Could | As a user, I can export filtered transactions to CSV | Export matches the filtered list exactly |
 | FR-13 | Won't (v1) | As a user, I connect my real bank, UPI or card accounts | Out of scope for v1 |
 
@@ -131,9 +132,9 @@ Money is stored as a whole number of minor units together with its ISO 4217 curr
 
 | Entity | Key fields | Notes |
 | --- | --- | --- |
-| User | id, name, home\_country, home\_currency | Demo users in v1 |
+| User | id, name, home\_country, home\_currency | Demo users in v1. The user picks their home currency at setup; there is no default |
 | Account | id, user\_id, country, currency, payment\_method, display\_label | One per payment instrument; label is masked, for example “Visa •• 4242” |
-| Transaction | id, user\_id, account\_id, amount\_minor, currency, direction, merchant\_name, category, status, occurred\_at, country, city, lat, lng | direction = debit or credit; status = success, pending or failed |
+| Transaction | id, user\_id, account\_id, amount\_minor, currency, direction, merchant\_name, category, status, occurred\_at, country, city, lat, lng | direction = debit (spending) or credit (incoming money such as salary or refunds); both are stored and generated, and the v1 UI focuses on spending. status = success, pending or failed |
 | FxRate | base, quote, rate, as\_of\_date, source | rate stored as an exact decimal, never a float |
 | Country config | code, currency, timezone, locale, payment\_methods | A YAML file in v1, not a database table |
 
@@ -254,19 +255,26 @@ Free-tier limits change often, so each one is checked again when we reach that m
 
 ## Milestones and release plan
 
-&#91;embedded content: release plan · 7 milestones, each with an exit gate\]
+![Release plan: 7 milestones, each with an exit gate](./roadmap.png)
 
-![Image](./roadmap.png)  
+A milestone closes only when its exit gate is met. Each milestone gets a target date at the previous milestone's wrap-up, based on actual pace.
 
-A milestone closes only when its exit gate is met. Dates will be set after M1, once we know our working pace.
+| Milestone | Status | Dates |
+| --- | --- | --- |
+| M0 · Define | Done | Dec 1–4, 2026 (PRD approved at the M1 wrap-up) |
+| M1 · Set up the project | Done | Dec 2–4, 2026 (estimated 1 week, took 3 days) |
+| M2 · First vertical slice | Next | Target Dec 11, 2026 |
+| M3 · Widget and dashboard | Planned | Set at the M2 wrap-up |
+| M4 · Multi-currency | Planned | — |
+| M5 · AI assistant v1 | Planned | — |
+| M6 · Ship | Planned | — |
 
-## Risks, assumptions and open questions
+## Risks, assumptions and decisions
 
 The biggest risk is incorrect money arithmetic, so it is tested before any AI work begins.
 
 **Assumptions**
 
-- The app is a web dashboard, and the “widget” is a card on that dashboard.
 - INR and SGD both use 2 decimal places. The design still reads the number of decimals from currency data, because some currencies (for example JPY) use none.
 - Daily exchange rates are precise enough for spending analysis; live rates are not needed.
 - Demo users replace real sign-in until a later release.
@@ -283,14 +291,16 @@ The biggest risk is incorrect money arithmetic, so it is tested before any AI wo
 | Free-tier terms change | Hosting stops working | Docker keeps the app portable between hosts |
 | Learning curve | Slow progress, lost motivation | Short spikes with a time limit; each milestone ends in something you can run |
 
-**Open questions**
+**Decisions (open questions resolved Dec 4, 2026)**
 
-- [ ] **PayWay:** which Singapore product is meant? The name PayWay is best known for payment gateways in Australia (Westpac) and Cambodia (ABA). Was it NETS, DBS PayLah! or GrabPay?
-- [ ] **Widget:** a card on a web dashboard (assumed), a phone home-screen widget, or a browser extension?
-- [ ] **“Wherever a transaction is done”:** does this mean tracking every transaction, showing locations on a map (FR-11), or both?
-- [ ] **Home currency:** does each user choose it, or is it set from their country?
-- [ ] **Incoming money:** do we track money coming in (salary, refunds), or only spending?
-- [ ] **Cash entry:** should FR-07 become a Must, since cash has no other record?
+| Question | Decision | Effect |
+| --- | --- | --- |
+| Which Singapore method is “PayWay”? | NETS | `payway` replaced by `nets` (method type: card) in the PRD and `config/countries.yaml` |
+| Widget type | A card on a web dashboard | Confirmed by the M1 build; no mobile or extension work in v1 |
+| “Wherever a transaction is done” | Both: track every transaction and store its location | Location stored from M2; the map stays FR-11 (Could) |
+| Home currency | The user picks it at setup; no default | Demo users are seeded with an explicit home currency |
+| Incoming money | Track both; focus the v1 UI on spending | Data model and dummy data include credits (salary, refunds) |
+| Cash entry | FR-07 becomes a Must | Seven Must stories in the MVP |
 
 ## Glossary
 
@@ -303,6 +313,7 @@ The biggest risk is incorrect money arithmetic, so it is tested before any AI wo
 | ISO 4217 | The standard three-letter currency codes, such as INR and SGD |
 | Minor unit | The smallest unit of a currency: paisa for INR, cent for SGD |
 | MoSCoW | A way to prioritise: Must, Should, Could, Won't |
+| NETS | Singapore's local electronic payment network, used through NETS cards and NETS QR |
 | p95 | The 95th percentile: 95% of requests are at least this fast |
 | PAN | Primary Account Number: the full card number, which we never store |
 | PayNow | Singapore's real-time bank transfer service, which uses a phone number, NRIC/FIN or UEN as the address |
@@ -312,3 +323,10 @@ The biggest risk is incorrect money arithmetic, so it is tested before any AI wo
 | UEN | Unique Entity Number: a Singapore business registration number |
 | UPI | Unified Payments Interface: India's real-time bank transfer system, addressed by a UPI ID (also called a VPA) |
 | Vertical slice | One small feature built through every layer (data, API, UI) before the next feature starts |
+
+## Change log
+
+| Version | Date | Change |
+| --- | --- | --- |
+| 0.2 | Dec 4, 2026 | Approved. Open questions resolved (NETS, home currency, incoming money, location, cash entry as Must). M0 and M1 marked done; M2 target date set. Repo copy made the source of truth |
+| 0.1 | Dec 1, 2026 | First draft |
