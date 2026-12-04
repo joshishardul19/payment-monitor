@@ -10,5 +10,4 @@ countries:
     currency: SGD
     timezone: Asia/Singapore
     locale: en-SG
-    # payway: unconfirmed, see PRD open questions
-    payment_methods: [cash, card, paynow, payway, apple_pay, paypal]
+    payment_methods: [cash, card, paynow, nets, apple_pay, paypal]
