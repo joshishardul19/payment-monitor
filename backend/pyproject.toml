@@ -7,6 +7,7 @@ requires-python = ">=3.14"
 dependencies = [
     "fastapi[standard]>=0.165.0",
 ]
+authors = [{ name = "Shardul" }]
 
 [project.scripts]
 payment-monitor = "payment_monitor:main"
@@ -24,3 +25,8 @@ dev = [
 
 [tool.ruff.lint.isort]
 known-first-party = ["payment_monitor"]
+
+[tool.pyright]
+# Strict, to match ADR-0003 and the frontend's "strict": true.
+typeCheckingMode = "strict"
+pythonVersion = "3.14"

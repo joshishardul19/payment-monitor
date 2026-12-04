@@ -84,6 +84,15 @@ Open <http://localhost:5173>. You should see the heading **Payment Monitor**.
 These are the same checks CI runs on every pull request. Run them before you
 push to avoid a red build.
 
+**All of them at once** (from the repo root):
+
+```bash
+./scripts/check.sh
+```
+
+It runs every check below, prints a summary, and exits with an error if any
+check failed. To run one check on its own:
+
 **Backend** (from `backend/`):
 
 ```bash
