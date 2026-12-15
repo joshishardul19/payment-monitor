@@ -1,4 +1,21 @@
-# Country rules for the app. Adding a country = adding an entry here (ADR-0002).
+# Country rules for the app (ADR-0002). The backend validates this file at
+# startup and refuses to start if anything is wrong.
+#
+# Adding a payment method = adding an entry under payment_methods.
+# Adding a country = adding an entry under countries.
+
+# label: shown in the UI · kind: cash, card, bank_transfer or wallet
+payment_methods:
+  cash: { label: Cash, kind: cash }
+  card: { label: Card, kind: card }
+  upi: { label: UPI, kind: bank_transfer }
+  paynow: { label: PayNow, kind: bank_transfer }
+  nets: { label: NETS, kind: card }
+  apple_pay: { label: Apple Pay, kind: wallet }
+  paypal: { label: PayPal, kind: wallet }
+
+# Key: ISO 3166 two-letter code. Quote codes that YAML reads as true/false,
+# e.g. "NO" for Norway.
 # currency: ISO 4217 code · timezone: IANA name · locale: BCP 47 tag
 countries:
   IN:
