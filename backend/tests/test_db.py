@@ -1,4 +1,3 @@
-from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -26,21 +25,8 @@ from payment_monitor.settings import Settings
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
 
-# --- Fixtures: a fresh database for every test, never the real one ------------
-
-
-@pytest.fixture
-def engine(tmp_path: Path) -> Iterator[Engine]:
-    db_engine = make_engine(f"sqlite:///{tmp_path / 'test.db'}")
-    Base.metadata.create_all(db_engine)
-    yield db_engine
-    db_engine.dispose()
-
-
-@pytest.fixture
-def session(engine: Engine) -> Iterator[Session]:
-    with Session(engine) as db_session:
-        yield db_session
+# The `engine` and `session` fixtures (a fresh database per test) are in
+# conftest.py, so other test files can use them too.
 
 
 @pytest.fixture

@@ -44,6 +44,7 @@ cp .env.example .env
 cd backend
 uv sync
 uv run alembic upgrade head
+uv run payment-monitor seed --seed 42   # fill it with demo data (replaces ALL data)
 cd ..
 
 # 4. Install frontend dependencies (creates frontend/node_modules)

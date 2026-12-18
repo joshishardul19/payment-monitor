@@ -15,7 +15,7 @@ dependencies = [
 authors = [{ name = "Shardul" }]
 
 [project.scripts]
-payment-monitor = "payment_monitor:main"
+payment-monitor = "payment_monitor.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.12,<0.14.0"]
