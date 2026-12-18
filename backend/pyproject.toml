@@ -5,9 +5,12 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "alembic>=1.20.1",
     "babel>=2.19.0",
     "fastapi[standard]>=0.165.0",
+    "pydantic-settings>=2.16.3",
     "pyyaml>=6.0.4",
+    "sqlalchemy>=2.1.10",
 ]
 authors = [{ name = "Shardul" }]
 
