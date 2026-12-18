@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from payment-monitor!")
+"""Payment Monitor backend. The command-line entry point is in cli.py."""
