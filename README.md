@@ -39,9 +39,11 @@ cd payment-monitor
 # 2. Create your local environment file (never committed)
 cp .env.example .env
 
-# 3. Install backend dependencies (creates backend/.venv)
+# 3. Install backend dependencies (creates backend/.venv) and create the
+#    database (backend/payment_monitor.db) with all migrations applied
 cd backend
 uv sync
+uv run alembic upgrade head
 cd ..
 
 # 4. Install frontend dependencies (creates frontend/node_modules)
