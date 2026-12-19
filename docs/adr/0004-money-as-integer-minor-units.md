@@ -2,6 +2,7 @@
 
 - Status: Proposed
 - Date: 2026-12-02
+- Amended by: ADR-0006 (the backend, not the frontend, formats amounts)
 
 ## Context
 
@@ -41,7 +42,8 @@ We use option 3.
   out when data is read, and they record the rate and its date.
 - The API sends amounts as integers with their currency. The frontend
   formats them with `Intl.NumberFormat`; it never does arithmetic on
-  formatted strings.
+  formatted strings. (Changed by ADR-0006: the backend sends the formatted
+  text as well, and the frontend shows it.)
 
 ## Consequences
 

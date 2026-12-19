@@ -11,6 +11,7 @@ when we write them.
 | [0003](0003-backend-fastapi-sqlite.md) | Build the backend with Python, FastAPI and SQLite | Proposed |
 | [0004](0004-money-as-integer-minor-units.md) | Store money as whole numbers of minor units | Proposed |
 | [0005](0005-frontend-react-typescript-vite.md) | Build the frontend with React, TypeScript and Vite | Proposed |
+| [0006](0006-backend-formats-money-for-display.md) | The backend formats money for display | Proposed |
 
 To add one: copy the structure of an existing ADR, use the next number,
 set the status to Proposed, and add a row here.
