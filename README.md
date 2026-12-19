@@ -70,8 +70,8 @@ cd backend
 uv run fastapi dev src/payment_monitor/main.py
 ```
 
-Open <http://127.0.0.1:8000/docs>. You should see the interactive API docs
-with a `GET /health` endpoint. Trying it returns `{"status": "ok"}`.
+Open <http://127.0.0.1:8000/docs>. You should see the interactive API docs:
+`GET /health`, `GET /api/users` and `GET /api/users/{user_id}/transactions`.
 
 **Terminal 2: frontend**
 
@@ -80,7 +80,10 @@ cd frontend
 npm run dev
 ```
 
-Open <http://localhost:5173>. You should see the heading **Payment Monitor**.
+Open <http://localhost:5173>. You should see a user dropdown and that user's
+latest transactions. Pick **Ravi** to see both ₹ (his India trip) and $ rows.
+Vite forwards every `/api/...` request to the backend, so keep Terminal 1
+running. If it isn't, the page shows "Is the backend running?".
 
 ## Test and check
 

@@ -5,6 +5,13 @@ import { defineConfig } from "vite";
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  server: {
+    proxy: {
+      // `npm run dev` only: the browser asks Vite for /api/..., and Vite passes
+      // it to FastAPI. One origin for the browser, so no CORS setup needed.
+      "/api": "http://127.0.0.1:8000",
+    },
+  },
   test: {
     // A fake browser (jsdom) so components can render without opening Chrome.
     environment: "jsdom",
