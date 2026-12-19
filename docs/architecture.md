@@ -42,7 +42,7 @@ Solid lines exist from M2. Dashed lines arrive with the AI agent in M5.
 
 | Component | What it does | Built in |
 | --- | --- | --- |
-| Frontend | Shows the transaction widget, filters and summaries; formats money for display; never does money arithmetic | M2–M3 |
+| Frontend | Shows the transaction widget, filters and summaries; shows amounts as the backend formatted them (ADR-0006); never does money arithmetic | M2–M3 |
 | Backend API | Serves transactions and summaries for one user at a time; validates all input; converts currencies | M2–M4 |
 | Database | Stores users, accounts, transactions and cached exchange rates | M2 |
 | Country config | Lists each country's currency, time zone, locale and payment methods, so a new country needs no code change | M1–M4 |
@@ -53,12 +53,14 @@ Solid lines exist from M2. Dashed lines arrive with the AI agent in M5.
 
 **Loading the widget (FR-01)**
 
-1. The frontend calls `GET /transactions?limit=10` for the current user.
+1. The frontend calls `GET /api/users/{user_id}/transactions?limit=10` for
+   the current user.
 2. The backend reads that user's transactions from the database, newest first.
-3. Each amount is returned as `amount_minor` + `currency` (ADR-0004), plus a
-   converted amount in the user's home currency when it differs.
-4. The frontend formats each amount with `Intl.NumberFormat` and the
-   locale from the country config.
+3. Each amount is returned as `{minor, currency, display}` (ADR-0004,
+   ADR-0006). `display` is formatted with the locale of the transaction's
+   country. From M4, a converted amount in the user's home currency is added
+   when the currencies differ.
+4. The frontend shows `display` as it is.
 
 **Converting a currency (FR-03)**
 

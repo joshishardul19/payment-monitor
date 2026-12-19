@@ -1,6 +1,6 @@
 # Multi-Currency Payment Monitor
 
-Dec 1, 2026 · @Shardul · Last updated Dec 4, 2026
+Dec 1, 2026 · @Shardul · Last updated Dec 19, 2026
 
 ## Summary
 
@@ -8,7 +8,7 @@ We will build a web app that shows each user's transactions in one widget, acros
 
 | Field | Value |
 | --- | --- |
-| Version | 0.2 |
+| Version | 0.3 |
 | Status | Approved (Dec 4, 2026) |
 | Product owner | @Shardul |
 | Platform | Web app for desktop and mobile browsers; the widget is a card on the dashboard |
@@ -230,9 +230,9 @@ Every 1st choice is open source or has a free tier. Each category is ranked on u
 | Money and locale formatting (backend) | `decimal` (standard library) + Babel (BSD)    | py-moneyed                       | —                          | Exact arithmetic; Babel knows ₹ lakh grouping and S$ formats                                                              |
 | Frontend                              | React + TypeScript + Vite (MIT)               | SvelteKit                        | Vue                        | Largest community; TypeScript catches errors before runtime                                                               |
 | UI components and styling             | Tailwind CSS + shadcn/ui (MIT)                | Mantine                          | MUI                        | Accessible components that you own as code                                                                                |
-| Money formatting (frontend)           | `Intl.NumberFormat` (built into browsers)     | Dinero.js (MIT)                  | —                          | No dependency; formats INR and SGD correctly                                                                              |
+| Money formatting (display)            | Babel in the backend (ADR-0006)               | `Intl.NumberFormat` (browsers)   | Dinero.js (MIT)            | Money rules stay in one place; the API sends `amount.display` and the frontend shows it                                   |
 | Charts                                | Recharts (MIT)                                | Apache ECharts (Apache 2.0)      | Chart.js (MIT)             | Simple React API; enough for v1                                                                                           |
-| Dummy data                            | Faker (MIT) + our own seeded generator        | Mimesis                          | —                          | Realistic names and places; the seed makes runs repeatable                                                                |
+| Dummy data                            | Own generator + one `random.Random(seed)`     | Faker (MIT)                      | Mimesis                    | Hand-written names and places are enough for 3 users; no extra dependency; the seed makes runs identical                  |
 | Exchange rates                        | Frankfurter                                   | ExchangeRate-API open access     | fawazahmed0 currency-api   | Open source, no key, ECB source; see the spike results above                                                              |
 | AI model                              | Claude API                                    | Ollama (local, free)             | Other hosted models        | Reliable tool use for an agent that must stick to real data                                                               |
 | Agent framework                       | None: the provider SDK with a plain tool loop | Claude Agent SDK                 | LangGraph (MIT)            | Learn the basics first; add a framework only when we hit a real need                                                      |
@@ -263,8 +263,8 @@ A milestone closes only when its exit gate is met. Each milestone gets a target 
 | --- | --- | --- |
 | M0 · Define | Done | Dec 1–4, 2026 (PRD approved at the M1 wrap-up) |
 | M1 · Set up the project | Done | Dec 2–4, 2026 (estimated 1 week, took 3 days) |
-| M2 · First vertical slice | Next | Target Dec 11, 2026 |
-| M3 · Widget and dashboard | Planned | Set at the M2 wrap-up |
+| M2 · First vertical slice | Done | Dec 4–19, 2026 (target Dec 11; 5 working days, see `docs/retros/M2.md`) |
+| M3 · Widget and dashboard | Next | Target Jan 15, 2027 |
 | M4 · Multi-currency | Planned | — |
 | M5 · AI assistant v1 | Planned | — |
 | M6 · Ship | Planned | — |
@@ -328,5 +328,6 @@ The biggest risk is incorrect money arithmetic, so it is tested before any AI wo
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.3 | Dec 19, 2026 | M2 marked done; M3 target date set. Tools updated to match what was built: the backend formats money for display (ADR-0006), and dummy data uses our own seeded generator instead of Faker |
 | 0.2 | Dec 4, 2026 | Approved. Open questions resolved (NETS, home currency, incoming money, location, cash entry as Must). M0 and M1 marked done; M2 target date set. Repo copy made the source of truth |
 | 0.1 | Dec 1, 2026 | First draft |
