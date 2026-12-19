@@ -109,3 +109,52 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+main {
+  padding: 0 24px 48px;
+}
+
+.user-picker {
+  margin-bottom: 24px;
+}
+
+.transactions {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 15px;
+}
+
+.transactions caption {
+  text-align: left;
+  margin-bottom: 8px;
+  color: var(--text-h);
+}
+
+.transactions th,
+.transactions td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.transactions th {
+  color: var(--text-h);
+  font-weight: 500;
+}
+
+.transactions .amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums; /* digits line up in the column */
+}
+
+.transactions .credit {
+  color: #2e9d5b;
+}
+
+.transactions .status-failed {
+  color: #d64545;
+}
+
+.transactions .status-pending {
+  font-style: italic;
+}
