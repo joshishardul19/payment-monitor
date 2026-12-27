@@ -52,6 +52,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies (exactly as in package-lock.json)
         run: npm ci
+      - name: Generated API types are up to date
+        run: npm run api:check
       - name: Lint
         run: npm run lint
       - name: Format check

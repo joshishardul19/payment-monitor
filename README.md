@@ -111,6 +111,7 @@ uv run pytest              # tests
 **Frontend** (from `frontend/`):
 
 ```bash
+npm run api:check          # generated API types match openapi.json
 npm run lint
 npm run format:check
 npm test
@@ -126,6 +127,18 @@ uvx pre-commit run --all-files
 To fix formatting automatically, run `uv run ruff format` in `backend/` or
 `npm run format` in `frontend/`.
 
+### After changing the API
+
+The frontend's API types are generated from the backend. If you change a
+shape or URL in `schemas.py` or `api.py`, run this from the repo root:
+
+```bash
+./scripts/generate-api.sh
+```
+
+It updates `openapi.json` and `frontend/src/api-schema.ts`. Commit both, and
+don't edit them by hand. The checks fail if either one is out of date.
+
 ## Project layout
 
 ```
@@ -133,6 +146,8 @@ payment-monitor/
 ├── backend/      Python API (FastAPI): src/payment_monitor/, tests/
 ├── frontend/     React + TypeScript web app (Vite): src/
 ├── config/       Shared data files, e.g. countries.yaml
+├── scripts/      check.sh (all checks), generate-api.sh (API types)
+├── openapi.json  The API contract (generated, don't edit)
 ├── docs/         PRD, architecture, Architecture Decision Records (ADRs)
 ├── .github/      CI workflow and Dependabot config
 ├── .env.example  Environment variables the app needs (copy to .env)
