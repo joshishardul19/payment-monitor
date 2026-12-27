@@ -33,6 +33,12 @@ dev = [
 [tool.ruff.lint.isort]
 known-first-party = ["payment_monitor"]
 
+[tool.pytest.ini_options]
+# A warning fails the test, so deprecations get fixed when they appear. If a
+# library we can't change is the cause, ignore that one warning here, e.g.
+#   "ignore:part of the message:DeprecationWarning"
+filterwarnings = ["error"]
+
 [tool.pyright]
 # Strict, to match ADR-0003 and the frontend's "strict": true.
 typeCheckingMode = "strict"

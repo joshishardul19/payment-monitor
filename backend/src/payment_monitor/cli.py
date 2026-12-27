@@ -1,6 +1,7 @@
 """The `payment-monitor` command (see [project.scripts] in pyproject.toml).
 
 uv run payment-monitor seed --seed 42
+uv run payment-monitor openapi
 """
 
 import argparse
@@ -10,6 +11,7 @@ from collections.abc import Sequence
 from sqlalchemy import inspect
 from sqlalchemy.orm import Session
 
+from payment_monitor.contract import OPENAPI_PATH, openapi_text
 from payment_monitor.countries import load_countries
 from payment_monitor.db import make_engine
 from payment_monitor.seed import seed_database
@@ -29,10 +31,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--seed", type=int, default=42, help="same seed, same data (default: 42)"
     )
 
+    commands.add_parser("openapi", help="save the API's contract to openapi.json")
+
     args = parser.parse_args(argv)
     if args.command == "seed":
         return run_seed(args.seed)
+    if args.command == "openapi":
+        return run_openapi()
     return 2  # not reached: argparse already rejects unknown commands
+
+
+def run_openapi() -> int:
+    OPENAPI_PATH.write_text(openapi_text(), encoding="utf-8")
+    print(f"Wrote {OPENAPI_PATH}")
+    return 0
 
 
 def run_seed(seed: int) -> int:

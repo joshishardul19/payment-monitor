@@ -28,6 +28,7 @@ run backend uv run pyright
 run backend uv run pytest
 
 # Frontend: same steps as the frontend job
+run frontend npm run api:check
 run frontend npm run lint
 run frontend npm run format:check
 run frontend npm test

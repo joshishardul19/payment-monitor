@@ -1,7 +1,7 @@
 """The API's JSON shapes: the contract with the frontend.
 
-Only the fields listed here are ever sent. Change one and the frontend's types
-(Step 6) must change too, so tests check these shapes exactly.
+Only the fields listed here are ever sent. The frontend's types are generated
+from them: after a change, run ./scripts/generate-api.sh from the repo root.
 """
 
 from datetime import datetime
