@@ -16,3 +16,28 @@ export function formatLocalTime(
     timeZone,
   }).format(new Date(utc));
 }
+
+/**
+ * Two dates as one range: "1–30 Nov 2026". The same day twice is one date.
+ *
+ * "2026-11-01" is a calendar date without a time zone. JavaScript reads it as
+ * midnight UTC, so it must be shown in UTC too. In New York's time zone it
+ * would become 31 October.
+ */
+export function formatDateRange(
+  from: string,
+  to: string,
+  locale?: string,
+): string {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  }).formatRange(new Date(from), new Date(to));
+}
+
+/** shiftDays("2026-12-31", 1) is "2027-01-01". Works in UTC, as above. */
+export function shiftDays(date: string, days: number): string {
+  const result = new Date(date);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}

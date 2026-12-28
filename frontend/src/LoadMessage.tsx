@@ -1,3 +1,4 @@
+import ErrorMessage from "./ErrorMessage";
 import type { FetchState } from "./useJson";
 
 interface Props {
@@ -11,9 +12,9 @@ function LoadMessage({ state, what }: Props) {
     return <p>{`Loading ${what}…`}</p>;
   }
   return (
-    <p role="alert" className="text-red-700 dark:text-red-400">
+    <ErrorMessage>
       {`Could not load ${what} (${state.message}). Is the backend running?`}
-    </p>
+    </ErrorMessage>
   );
 }
 

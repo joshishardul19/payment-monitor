@@ -6,6 +6,7 @@ import {
   type TransactionOut,
 } from "./api";
 import Card from "./Card";
+import ErrorMessage from "./ErrorMessage";
 import FilterBar from "./FilterBar";
 import { datesInWrongOrder, hasFilters, readFilters } from "./filters";
 import { formatLocalTime } from "./format";
@@ -36,14 +37,6 @@ function TransactionList({ userId, userName }: Props) {
         />
       )}
     </Card>
-  );
-}
-
-function ErrorMessage({ children }: { children: string }) {
-  return (
-    <p role="alert" className="text-red-700 dark:text-red-400">
-      {children}
-    </p>
   );
 }
 
