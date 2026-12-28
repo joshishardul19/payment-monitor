@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { getJson } from "./api";
+import { getJson, HttpError } from "./api";
 
 export type FetchState<T> =
   | { status: "loading" }
-  | { status: "error"; message: string }
+  // httpStatus is missing when there was no answer at all.
+  | { status: "error"; message: string; httpStatus?: number }
   | { status: "done"; data: T };
 
 type Settled<T> = Exclude<FetchState<T>, { status: "loading" }>;
@@ -33,7 +34,9 @@ export function useJson<T>(path: string): FetchState<T> {
         if (!controller.signal.aborted) {
           const message =
             error instanceof Error ? error.message : String(error);
-          setAnswer({ path, state: { status: "error", message } });
+          const httpStatus =
+            error instanceof HttpError ? error.status : undefined;
+          setAnswer({ path, state: { status: "error", message, httpStatus } });
         }
       },
     );

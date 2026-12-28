@@ -1,83 +1,13 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import type { TransactionOut, UserOut } from "./api";
+import { describe, expect, it } from "vitest";
 import App from "./App";
-
-const USERS: UserOut[] = [
-  { id: 1, name: "Asha", home_country: "IN", home_currency: "INR" },
-  { id: 2, name: "Mei", home_country: "SG", home_currency: "SGD" },
-  { id: 3, name: "Ravi", home_country: "SG", home_currency: "SGD" },
-];
-
-let nextId = 1;
-
-/** A valid SGD transaction. Tests change only the fields they care about. */
-function transaction(
-  userId: number,
-  changes: Partial<TransactionOut> = {},
-): TransactionOut {
-  return {
-    id: nextId++,
-    user_id: userId,
-    amount: { minor: 1200, currency: "SGD", display: "$12.00" },
-    direction: "debit",
-    merchant_name: "Kopi Corner",
-    category: "food_and_drink",
-    payment_method: { key: "paynow", label: "PayNow" },
-    status: "success",
-    occurred_at: "2026-11-30T03:15:00Z",
-    location: {
-      country: "SG",
-      city: "Singapore",
-      time_zone: "Asia/Singapore",
-    },
-    ...changes,
-  };
-}
-
-const CHAI_IN_BENGALURU: Partial<TransactionOut> = {
-  merchant_name: "Chai Point",
-  amount: { minor: 25050, currency: "INR", display: "₹250.50" },
-  payment_method: { key: "upi", label: "UPI" },
-  location: { country: "IN", city: "Bengaluru", time_zone: "Asia/Kolkata" },
-};
-
-/**
- * What the backend answers for one user, newest first. The widget asks for 10
- * rows and the table for 100, so each has its own URL.
- */
-function transactionRoutes(
-  userId: number,
-  rows: TransactionOut[],
-): Record<string, unknown> {
-  const path = `/api/users/${userId}/transactions`;
-  return {
-    [`${path}?limit=10`]: rows.slice(0, 10),
-    [`${path}?limit=100`]: rows,
-  };
-}
-
-/**
- * Replace the browser's fetch with a fake backend: each URL in `routes`
- * answers 200 with that JSON, any other URL answers 404.
- */
-function fakeBackend(routes: Record<string, unknown>) {
-  const fetchMock = vi.fn((url: string) => {
-    const known = url in routes;
-    return Promise.resolve({
-      ok: known,
-      status: known ? 200 : 404,
-      json: () =>
-        Promise.resolve(known ? routes[url] : { detail: "Not Found" }),
-    } as Response);
-  });
-  vi.stubGlobal("fetch", fetchMock);
-  return fetchMock;
-}
-
-afterEach(() => {
-  vi.unstubAllGlobals(); // give the next test the real fetch back
-});
+import {
+  CHAI_IN_BENGALURU,
+  fakeBackend,
+  transaction,
+  transactionRoutes,
+  USERS,
+} from "./test/fakes";
 
 /** The "Recent transactions" card. */
 function findWidget() {
@@ -96,7 +26,7 @@ describe("App", () => {
   });
 
   it("shows an error when the backend doesn't answer", async () => {
-    fakeBackend({}); // every URL is a 404
+    fakeBackend({}); // /api/users is a 404
     render(<App />);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(

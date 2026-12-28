@@ -1,17 +1,18 @@
-import { useState } from "react";
 import { USERS_PATH, type UserOut } from "./api";
 import LoadMessage from "./LoadMessage";
 import RecentTransactions from "./RecentTransactions";
 import TransactionList from "./TransactionList";
 import UserPicker from "./UserPicker";
 import { useJson } from "./useJson";
+import { setSearchParams, useSearchParams } from "./useSearchParams";
 
 function App() {
   const users = useJson<UserOut[]>(USERS_PATH);
-  const [chosenId, setChosenId] = useState<number | null>(null);
+  // The chosen user is in the URL (?user=3), so a refresh or a link keeps it.
+  const chosenId = Number(useSearchParams().get("user"));
 
   const allUsers = users.status === "done" ? users.data : [];
-  // Until someone picks from the dropdown, show the first user.
+  // No user in the URL, or one that doesn't exist: show the first user.
   const user: UserOut | undefined =
     allUsers.find((u) => u.id === chosenId) ?? allUsers[0];
 
@@ -26,7 +27,7 @@ function App() {
             <UserPicker
               users={allUsers}
               value={user.id}
-              onChange={setChosenId}
+              onChange={(id) => setSearchParams({ user: String(id) })}
             />
           )}
         </header>
