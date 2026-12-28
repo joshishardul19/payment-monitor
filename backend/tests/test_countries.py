@@ -17,8 +17,11 @@ VALID = """\
 payment_methods:
   cash: { label: Cash, kind: cash }
   upi: { label: UPI, kind: bank_transfer }
+categories:
+  food: { label: Food }
 countries:
   IN:
+    label: India
     currency: INR
     timezone: Asia/Kolkata
     locale: en-IN
@@ -46,6 +49,8 @@ def test_real_config_loads() -> None:
     assert "nets" in config.countries["SG"].payment_methods
     assert config.payment_methods["upi"].kind == PaymentKind.BANK_TRANSFER
     assert config.payment_methods["apple_pay"].label == "Apple Pay"
+    assert config.categories["food_and_drink"].label == "Food & drink"
+    assert config.currencies == ("INR", "SGD")
 
 
 def test_every_country_can_format_its_own_money() -> None:
@@ -94,6 +99,9 @@ def test_valid_example_loads(tmp_path: Path) -> None:
         pytest.param("[cash, upi]", "[]", "at least 1", id="no-methods"),
         pytest.param(
             "kind: cash", "kind: barter", "payment_methods.cash.kind", id="bad-kind"
+        ),
+        pytest.param(
+            "label: Food", 'label: ""', "categories.food.label", id="empty-label"
         ),
     ],
 )

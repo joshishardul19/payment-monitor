@@ -58,6 +58,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Options
+         * @description The choices for the filter dropdowns (FR-02). The same for every user.
+         */
+        get: operations["list_options_api_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/{user_id}/transactions": {
         parameters: {
             query?: never;
@@ -68,6 +88,9 @@ export interface paths {
         /**
          * List Transactions
          * @description One user's transactions, newest first. Never another user's (privacy).
+         *
+         *     Different filters narrow the result. Repeat a filter to widen it:
+         *     `?status=failed&status=pending`. Dates are local to each transaction's country.
          */
         get: operations["list_transactions_api_users__user_id__transactions_get"];
         put?: never;
@@ -109,6 +132,27 @@ export interface components {
             city: string;
             /** Time Zone */
             time_zone: string;
+        };
+        /**
+         * OptionOut
+         * @description One choice in a dropdown.
+         */
+        OptionOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
+        /** OptionsOut */
+        OptionsOut: {
+            /** Countries */
+            countries: components["schemas"]["OptionOut"][];
+            /** Currencies */
+            currencies: components["schemas"]["OptionOut"][];
+            /** Payment Methods */
+            payment_methods: components["schemas"]["OptionOut"][];
+            /** Categories */
+            categories: components["schemas"]["OptionOut"][];
         };
         /** PaymentMethodOut */
         PaymentMethodOut: {
@@ -240,9 +284,36 @@ export interface operations {
             };
         };
     };
+    list_options_api_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionsOut"];
+                };
+            };
+        };
+    };
     list_transactions_api_users__user_id__transactions_get: {
         parameters: {
             query?: {
+                country?: string[];
+                currency?: string[];
+                payment_method?: string[];
+                category?: string[];
+                status?: components["schemas"]["Status"][];
+                date_from?: string | null;
+                date_to?: string | null;
                 limit?: number;
             };
             header?: never;

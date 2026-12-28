@@ -23,6 +23,7 @@ from payment_monitor.money import Money
 # A fixed "today", so the same seed gives the same dates on any day you run it.
 END = datetime(2026, 12, 1, tzinfo=UTC)
 DAYS = 90
+INCOME_CATEGORY = "income"
 
 
 # --- What a persona looks like -------------------------------------------------
@@ -202,7 +203,7 @@ PERSONAS = (ASHA, MEI, RAVI)
 
 
 def check_personas(personas: tuple[Persona, ...], config: CountryConfig) -> None:
-    """Fail early if a persona uses a country or method the config doesn't allow."""
+    """Fail early if a persona uses something the config doesn't allow."""
     for p in personas:
         countries_used = {p.home_country, p.income.country}
         countries_used |= {a.country for a in p.accounts}
@@ -220,6 +221,12 @@ def check_personas(personas: tuple[Persona, ...], config: CountryConfig) -> None
                 raise ValueError(
                     f"{p.name}: payment method {a.payment_method!r} is not allowed "
                     f"in {a.country} (allowed: {', '.join(allowed)})"
+                )
+
+        for category in sorted({INCOME_CATEGORY} | {h.category for h in p.habits}):
+            if category not in config.categories:
+                raise ValueError(
+                    f"{p.name}: category {category!r} is not in the config"
                 )
 
         for h in p.habits:
@@ -323,7 +330,7 @@ def generate_transactions(
                     amount=Money.from_decimal(salary, account.currency),
                     direction=Direction.CREDIT,
                     merchant_name=income.merchant_name,
-                    category="income",
+                    category=INCOME_CATEGORY,
                     status=Status.SUCCESS,
                     occurred_at=local_time(day, 9, 0, config, income.country),
                     city=persona.cities[income.country],

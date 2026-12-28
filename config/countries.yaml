@@ -3,6 +3,7 @@
 #
 # Adding a payment method = adding an entry under payment_methods.
 # Adding a country = adding an entry under countries.
+# Adding a category = adding an entry under categories.
 
 # label: shown in the UI · kind: cash, card, bank_transfer or wallet
 payment_methods:
@@ -14,16 +15,29 @@ payment_methods:
   apple_pay: { label: Apple Pay, kind: wallet }
   paypal: { label: PayPal, kind: wallet }
 
+# What a transaction was for. label: shown in the UI
+categories:
+  food_and_drink: { label: Food & drink }
+  groceries: { label: Groceries }
+  transport: { label: Transport }
+  shopping: { label: Shopping }
+  entertainment: { label: Entertainment }
+  subscriptions: { label: Subscriptions }
+  income: { label: Income }
+
 # Key: ISO 3166 two-letter code. Quote codes that YAML reads as true/false,
 # e.g. "NO" for Norway.
-# currency: ISO 4217 code · timezone: IANA name · locale: BCP 47 tag
+# label: shown in the UI · currency: ISO 4217 code
+# timezone: IANA name · locale: BCP 47 tag
 countries:
   IN:
+    label: India
     currency: INR
     timezone: Asia/Kolkata
     locale: en-IN
     payment_methods: [cash, card, upi]
   SG:
+    label: Singapore
     currency: SGD
     timezone: Asia/Singapore
     locale: en-SG

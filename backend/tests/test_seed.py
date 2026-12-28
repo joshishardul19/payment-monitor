@@ -171,6 +171,15 @@ def test_rejects_a_payment_method_the_config_does_not_allow(session: Session) ->
         seed_database(session, config_without_upi, seed=42)
 
 
+def test_rejects_a_category_the_config_does_not_have(session: Session) -> None:
+    data = CONFIG.model_dump()
+    del data["categories"]["groceries"]
+    config_without_groceries = CountryConfig.model_validate(data)
+
+    with pytest.raises(ValueError, match="'groceries' is not in the config"):
+        seed_database(session, config_without_groceries, seed=42)
+
+
 # --- The command ---------------------------------------------------------------
 
 

@@ -1,4 +1,4 @@
-"""Country and payment-method rules, loaded from config/countries.yaml (ADR-0002).
+"""Country, payment-method and category rules, from config/countries.yaml (ADR-0002).
 
 The file is validated as it loads. Any mistake (an unknown currency, a typo'd
 key, an undefined payment method) raises ConfigError with a message naming the
@@ -29,8 +29,9 @@ DEFAULT_PATH = Path(__file__).resolve().parents[3] / "config" / "countries.yaml"
 
 # ISO 3166 alpha-2, e.g. "IN", "SG"
 CountryCode = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")]
-# Lowercase keys, e.g. "upi", "apple_pay"
+# Lowercase keys, e.g. "upi", "apple_pay", "food_and_drink"
 MethodKey = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$")]
+CategoryKey = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$")]
 
 
 class ConfigError(Exception):
@@ -57,9 +58,16 @@ class PaymentMethod(BaseModel):
     kind: PaymentKind
 
 
+class Category(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    label: str = Field(min_length=1)
+
+
 class Country(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
+    label: str = Field(min_length=1)
     currency: str
     timezone: str
     locale: str
@@ -103,7 +111,13 @@ class CountryConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     payment_methods: dict[MethodKey, PaymentMethod] = Field(min_length=1)
+    categories: dict[CategoryKey, Category] = Field(min_length=1)
     countries: dict[CountryCode, Country] = Field(min_length=1)
+
+    @property
+    def currencies(self) -> tuple[str, ...]:
+        """Every currency in use, once each, even if countries share one."""
+        return tuple(dict.fromkeys(c.currency for c in self.countries.values()))
 
     @model_validator(mode="after")
     def check_methods_are_defined(self) -> Self:

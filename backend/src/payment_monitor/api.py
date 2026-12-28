@@ -8,11 +8,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from payment_monitor.countries import CountryConfig
+from payment_monitor.filters import (
+    TransactionFilters,
+    check_known_values,
+    filter_conditions,
+)
 from payment_monitor.models import Account, Transaction, User
 from payment_monitor.money import Money
 from payment_monitor.schemas import (
     AmountOut,
     LocationOut,
+    OptionOut,
+    OptionsOut,
     PaymentMethodOut,
     TransactionOut,
     UserOut,
@@ -52,6 +59,28 @@ def list_users(session: SessionDep) -> list[UserOut]:
     return [UserOut.model_validate(user, from_attributes=True) for user in users]
 
 
+@router.get("/options")
+def list_options(countries: CountriesDep) -> OptionsOut:
+    """The choices for the filter dropdowns (FR-02). The same for every user."""
+    return OptionsOut(
+        countries=[
+            OptionOut(key=code, label=country.label)
+            for code, country in countries.countries.items()
+        ],
+        currencies=[
+            OptionOut(key=currency, label=currency) for currency in countries.currencies
+        ],
+        payment_methods=[
+            OptionOut(key=key, label=method.label)
+            for key, method in countries.payment_methods.items()
+        ],
+        categories=[
+            OptionOut(key=key, label=category.label)
+            for key, category in countries.categories.items()
+        ],
+    )
+
+
 @router.get(
     "/users/{user_id}/transactions",
     responses={404: {"description": "No user with this id"}},
@@ -60,9 +89,14 @@ def list_transactions(
     user_id: int,
     session: SessionDep,
     countries: CountriesDep,
-    limit: Annotated[int, Query(ge=1, le=100)] = 10,
+    filters: Annotated[TransactionFilters, Query()],
 ) -> list[TransactionOut]:
-    """One user's transactions, newest first. Never another user's (privacy)."""
+    """One user's transactions, newest first. Never another user's (privacy).
+
+    Different filters narrow the result. Repeat a filter to widen it:
+    `?status=failed&status=pending`. Dates are local to each transaction's country.
+    """
+    check_known_values(filters, countries)
     if session.get(User, user_id) is None:
         raise HTTPException(status_code=404, detail=f"User {user_id} not found")
 
@@ -70,9 +104,10 @@ def list_transactions(
         select(Transaction, Account.payment_method)
         .join(Account, Transaction.account_id == Account.id)
         .where(Transaction.user_id == user_id)
+        .where(*filter_conditions(filters, countries))
         # id breaks ties, so two payments in the same minute keep a fixed order
         .order_by(Transaction.occurred_at.desc(), Transaction.id.desc())
-        .limit(limit)
+        .limit(filters.limit)
     )
     return [
         to_transaction_out(transaction, method_key, countries)

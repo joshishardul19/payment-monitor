@@ -45,7 +45,7 @@ Solid lines exist from M2. Dashed lines arrive with the AI agent in M5.
 | Frontend | Shows the transaction widget, filters and summaries; shows amounts as the backend formatted them (ADR-0006); never does money arithmetic | M2–M3 |
 | Backend API | Serves transactions and summaries for one user at a time; validates all input; converts currencies | M2–M4 |
 | Database | Stores users, accounts, transactions and cached exchange rates | M2 |
-| Country config | Lists each country's currency, time zone, locale and payment methods, so a new country needs no code change | M1–M4 |
+| Country config | Lists each country's currency, time zone, locale and payment methods, and the spending categories, so a new country needs no code change | M1–M4 |
 | Exchange-rate provider | Supplies daily rates behind an `FxRateProvider` interface, so providers can be swapped | M4 |
 | AI agent | Answers spending questions using only data from the backend's read-only tools | M5 |
 
@@ -62,6 +62,16 @@ Solid lines exist from M2. Dashed lines arrive with the AI agent in M5.
    when the currencies differ.
 4. The frontend shows `display` as it is.
 
+**Filtering transactions (FR-02)**
+
+1. The frontend calls `GET /api/options` for the dropdown choices, which come
+   from the country config.
+2. It sends the chosen filters as query parameters, for example
+   `?status=failed&status=pending&date_from=2026-10-22`.
+3. The backend rejects unknown values (422), then filters in the database.
+4. Dates mean the local day in each transaction's country, so each country
+   gets its own start and end time in UTC.
+
 **Converting a currency (FR-03)**
 
 1. The backend looks for a cached rate for that currency pair and date.
@@ -73,7 +83,8 @@ Solid lines exist from M2. Dashed lines arrive with the AI agent in M5.
 
 - **Money:** integer minor units plus an ISO 4217 code; round once, at the
   end ([ADR-0004](adr/0004-money-as-integer-minor-units.md)).
-- **Time:** stored in UTC; shown in the transaction country's time zone.
+- **Time:** stored in UTC; shown, and filtered by day, in the transaction
+  country's time zone.
 - **Privacy:** every query is scoped to the current user; tests check this.
 - **Secrets:** API keys live in `.env`, which is never committed.
 - **Country rules:** come from `config/countries.yaml`, never from

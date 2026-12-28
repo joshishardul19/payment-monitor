@@ -8,7 +8,7 @@ We will build a web app that shows each user's transactions in one widget, acros
 
 | Field | Value |
 | --- | --- |
-| Version | 0.4 |
+| Version | 0.5 |
 | Status | Approved (Dec 4, 2026) |
 | Product owner | @Shardul |
 | Platform | Web app for desktop and mobile browsers; the widget is a card on the dashboard |
@@ -95,11 +95,13 @@ Country rules live in one configuration file, never in code. A rule like `if cou
 ```yaml
 countries:
   IN:
+    label: India
     currency: INR
     timezone: Asia/Kolkata
     locale: en-IN
     payment_methods: [cash, card, upi]
   SG:
+    label: Singapore
     currency: SGD
     timezone: Asia/Singapore
     locale: en-SG
@@ -136,14 +138,14 @@ Money is stored as a whole number of minor units together with its ISO 4217 curr
 | Account | id, user\_id, country, currency, payment\_method, display\_label | One per payment instrument; label is masked, for example “Visa •• 4242” |
 | Transaction | id, user\_id, account\_id, amount\_minor, currency, direction, merchant\_name, category, status, occurred\_at, country, city, lat, lng | direction = debit (spending) or credit (incoming money such as salary or refunds); both are stored and generated, and the v1 UI focuses on spending. status = success, pending or failed |
 | FxRate | base, quote, rate, as\_of\_date, source | rate stored as an exact decimal, never a float |
-| Country config | code, currency, timezone, locale, payment\_methods | A YAML file in v1, not a database table |
+| Country config | code, label, currency, timezone, locale, payment\_methods | A YAML file in v1, not a database table. The same file lists the payment methods and categories with their labels |
 
 **Rules**
 
 - **Whole numbers for money.** ₹250.50 is stored as `amount_minor = 25050` with `currency = "INR"`. Floats are never used, because `0.1 + 0.2` is not exactly `0.3` in floating point.
 - **Currency travels with the amount.** Code passes a `Money(amount_minor, currency)` value, never a bare number. Adding INR to SGD without converting first raises an error.
 - **Round once, at the end.** Conversion uses exact decimal arithmetic and rounds only when the final result is produced. The rounding rule is recorded in an Architecture Decision Record (ADR).
-- **Times in UTC.** `occurred_at` is stored in UTC and shown in the transaction country's time zone.
+- **Times in UTC.** `occurred_at` is stored in UTC and shown in the transaction country's time zone. A date filter uses the same local day, so it always matches the date on screen.
 - **No sensitive identifiers.** Full card numbers, CVVs and unmasked UPI IDs are never stored or logged.
 
 **Example transaction (API response)**
@@ -328,6 +330,7 @@ The biggest risk is incorrect money arithmetic, so it is tested before any AI wo
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.5 | Dec 28, 2026 | Date filters use the local day where the payment happened. Categories and country labels added to the country config |
 | 0.4 | Dec 27, 2026 | M3 target moved from Jan 15 to Jan 20, 2027, because its first step finished 5 days late. Example API response updated: payment method label and time zone |
 | 0.3 | Dec 19, 2026 | M2 marked done; M3 target date set. Tools updated to match what was built: the backend formats money for display (ADR-0006), and dummy data uses our own seeded generator instead of Faker |
 | 0.2 | Dec 4, 2026 | Approved. Open questions resolved (NETS, home currency, incoming money, location, cash entry as Must). M0 and M1 marked done; M2 target date set. Repo copy made the source of truth |
