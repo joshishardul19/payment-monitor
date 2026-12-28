@@ -90,7 +90,8 @@ def test_json_shape_matches_the_contract(client: TestClient, engine: Engine) -> 
         "location",
     }
     assert set(transaction["amount"]) == {"minor", "currency", "display"}
-    assert set(transaction["location"]) == {"country", "city"}
+    assert set(transaction["payment_method"]) == {"key", "label"}
+    assert set(transaction["location"]) == {"country", "city", "time_zone"}
     assert transaction["occurred_at"].endswith("Z")  # UTC
 
 
@@ -103,6 +104,28 @@ def test_ravi_sees_inr_and_sgd_amounts(client: TestClient, engine: Engine) -> No
         locale = CONFIG.countries[t["location"]["country"]].locale
         expected = Money(t["amount"]["minor"], t["amount"]["currency"]).format(locale)
         assert t["amount"]["display"] == expected
+
+
+def test_payment_methods_have_labels(client: TestClient, engine: Engine) -> None:
+    transactions = get_transactions(client, user_id(engine, "Mei"))
+
+    methods = [t["payment_method"] for t in transactions]
+    assert {m["key"]: m["label"] for m in methods} == {
+        "apple_pay": "Apple Pay",
+        "card": "Card",
+        "paynow": "PayNow",
+    }
+
+
+def test_time_zone_follows_the_country(client: TestClient, engine: Engine) -> None:
+    # Ravi lives in Singapore and visited India, so he has rows in both zones.
+    transactions = get_transactions(client, user_id(engine, "Ravi"))
+
+    locations = [t["location"] for t in transactions]
+    assert {(loc["country"], loc["time_zone"]) for loc in locations} == {
+        ("IN", "Asia/Kolkata"),
+        ("SG", "Asia/Singapore"),
+    }
 
 
 # --- Bad requests --------------------------------------------------------------------

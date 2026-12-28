@@ -10,7 +10,13 @@ from sqlalchemy.orm import Session
 from payment_monitor.countries import CountryConfig
 from payment_monitor.models import Account, Transaction, User
 from payment_monitor.money import Money
-from payment_monitor.schemas import AmountOut, LocationOut, TransactionOut, UserOut
+from payment_monitor.schemas import (
+    AmountOut,
+    LocationOut,
+    PaymentMethodOut,
+    TransactionOut,
+    UserOut,
+)
 
 router = APIRouter(prefix="/api", tags=["users"])
 
@@ -69,29 +75,34 @@ def list_transactions(
         .limit(limit)
     )
     return [
-        to_transaction_out(transaction, payment_method, countries)
-        for transaction, payment_method in session.execute(query)
+        to_transaction_out(transaction, method_key, countries)
+        for transaction, method_key in session.execute(query)
     ]
 
 
 def to_transaction_out(
-    t: Transaction, payment_method: str, countries: CountryConfig
+    t: Transaction, method_key: str, countries: CountryConfig
 ) -> TransactionOut:
+    # A country or method missing from the config raises KeyError (a 500) on
+    # purpose: the config and the data disagree, and that needs fixing.
+    country = countries.countries[t.country]
+    method = countries.payment_methods[method_key]
     money = Money(t.amount_minor, t.currency)
-    locale = countries.countries[t.country].locale
     return TransactionOut(
         id=t.id,
         user_id=t.user_id,
         amount=AmountOut(
             minor=money.amount_minor,
             currency=money.currency,
-            display=money.format(locale),
+            display=money.format(country.locale),
         ),
         direction=t.direction,
         merchant_name=t.merchant_name,
         category=t.category,
-        payment_method=payment_method,
+        payment_method=PaymentMethodOut(key=method_key, label=method.label),
         status=t.status,
         occurred_at=t.occurred_at,
-        location=LocationOut(country=t.country, city=t.city),
+        location=LocationOut(
+            country=t.country, city=t.city, time_zone=country.timezone
+        ),
     )

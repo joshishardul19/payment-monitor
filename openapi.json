@@ -193,14 +193,37 @@
           "city": {
             "type": "string",
             "title": "City"
+          },
+          "time_zone": {
+            "type": "string",
+            "title": "Time Zone"
           }
         },
         "type": "object",
         "required": [
           "country",
-          "city"
+          "city",
+          "time_zone"
         ],
         "title": "LocationOut"
+      },
+      "PaymentMethodOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "PaymentMethodOut"
       },
       "Status": {
         "type": "string",
@@ -236,8 +259,7 @@
             "title": "Category"
           },
           "payment_method": {
-            "type": "string",
-            "title": "Payment Method"
+            "$ref": "#/components/schemas/PaymentMethodOut"
           },
           "status": {
             "$ref": "#/components/schemas/Status"

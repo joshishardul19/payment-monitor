@@ -107,6 +107,15 @@ export interface components {
             country: string;
             /** City */
             city: string;
+            /** Time Zone */
+            time_zone: string;
+        };
+        /** PaymentMethodOut */
+        PaymentMethodOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
         };
         /**
          * Status
@@ -125,8 +134,7 @@ export interface components {
             merchant_name: string;
             /** Category */
             category: string;
-            /** Payment Method */
-            payment_method: string;
+            payment_method: components["schemas"]["PaymentMethodOut"];
             status: components["schemas"]["Status"];
             /**
              * Occurred At

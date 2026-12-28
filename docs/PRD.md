@@ -1,6 +1,6 @@
 # Multi-Currency Payment Monitor
 
-Dec 1, 2026 · @Shardul · Last updated Dec 19, 2026
+Dec 1, 2026 · @Shardul · Last updated Dec 27, 2026
 
 ## Summary
 
@@ -8,7 +8,7 @@ We will build a web app that shows each user's transactions in one widget, acros
 
 | Field | Value |
 | --- | --- |
-| Version | 0.3 |
+| Version | 0.4 |
 | Status | Approved (Dec 4, 2026) |
 | Product owner | @Shardul |
 | Platform | Web app for desktop and mobile browsers; the widget is a card on the dashboard |
@@ -157,10 +157,10 @@ Money is stored as a whole number of minor units together with its ISO 4217 curr
   "direction": "debit",
   "merchant_name": "Chai Point",
   "category": "food_and_drink",
-  "payment_method": "upi",
+  "payment_method": { "key": "upi", "label": "UPI" },
   "status": "success",
   "occurred_at": "2026-11-30T03:15:00Z",
-  "location": { "country": "IN", "city": "Bengaluru" }
+  "location": { "country": "IN", "city": "Bengaluru", "time_zone": "Asia/Kolkata" }
 }
 ```
 
@@ -264,7 +264,7 @@ A milestone closes only when its exit gate is met. Each milestone gets a target 
 | M0 · Define | Done | Dec 1–4, 2026 (PRD approved at the M1 wrap-up) |
 | M1 · Set up the project | Done | Dec 2–4, 2026 (estimated 1 week, took 3 days) |
 | M2 · First vertical slice | Done | Dec 4–19, 2026 (target Dec 11; 5 working days, see `docs/retros/M2.md`) |
-| M3 · Widget and dashboard | Next | Target Jan 15, 2027 |
+| M3 · Widget and dashboard | In progress | Target Jan 20, 2027 (steps in `docs/plans/M3.md`) |
 | M4 · Multi-currency | Planned | — |
 | M5 · AI assistant v1 | Planned | — |
 | M6 · Ship | Planned | — |
@@ -328,6 +328,7 @@ The biggest risk is incorrect money arithmetic, so it is tested before any AI wo
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.4 | Dec 27, 2026 | M3 target moved from Jan 15 to Jan 20, 2027, because its first step finished 5 days late. Example API response updated: payment method label and time zone |
 | 0.3 | Dec 19, 2026 | M2 marked done; M3 target date set. Tools updated to match what was built: the backend formats money for display (ADR-0006), and dummy data uses our own seeded generator instead of Faker |
 | 0.2 | Dec 4, 2026 | Approved. Open questions resolved (NETS, home currency, incoming money, location, cash entry as Must). M0 and M1 marked done; M2 target date set. Repo copy made the source of truth |
 | 0.1 | Dec 1, 2026 | First draft |

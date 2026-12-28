@@ -2,8 +2,7 @@ import { transactionsPath, type TransactionOut } from "./api";
 import { useJson } from "./useJson";
 
 // `undefined` = the browser's own language and time zone.
-// (Showing each row in its country's local time needs the zone from the API:
-// on the M3 list.)
+// (M3 Step 2 shows each row in its own local time, using location.time_zone.)
 const dateTime = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
   timeStyle: "short",
@@ -55,7 +54,7 @@ function TransactionList({ userId, userName }: Props) {
             <td className={`amount ${t.direction}`}>
               {`${t.direction === "credit" ? "+" : ""}${t.amount.display}`}
             </td>
-            <td>{t.payment_method}</td>
+            <td>{t.payment_method.label}</td>
             <td className={`status-${t.status}`}>{t.status}</td>
             <td>{`${t.location.city}, ${t.location.country}`}</td>
           </tr>
