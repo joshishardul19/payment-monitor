@@ -1,6 +1,6 @@
 // A fake backend and fake data, shared by the test files.
 import { vi } from "vitest";
-import type { OptionsOut, TransactionOut, UserOut } from "../api";
+import type { OptionsOut, SummaryOut, TransactionOut, UserOut } from "../api";
 
 export const USERS: UserOut[] = [
   { id: 1, name: "Asha", home_country: "IN", home_currency: "INR" },
@@ -60,9 +60,17 @@ export const CHAI_IN_BENGALURU: Partial<TransactionOut> = {
   location: { country: "IN", city: "Bengaluru", time_zone: "Asia/Kolkata" },
 };
 
+const NO_SPENDING: SummaryOut = {
+  period: "month",
+  date_from: "2026-11-01",
+  date_to: "2026-11-30",
+  spending: [],
+};
+
 /**
- * What the backend answers for one user without filters, newest first. The
- * widget asks for 10 rows and the table for 100, so each has its own URL.
+ * What the backend answers for one user when the page has no filters: these
+ * rows, newest first, and an empty spending summary. The widget asks for 10
+ * rows and the table for 100, so each has its own URL.
  */
 export function transactionRoutes(
   userId: number,
@@ -72,6 +80,7 @@ export function transactionRoutes(
   return {
     [`${path}?limit=10`]: rows.slice(0, 10),
     [`${path}?limit=100`]: rows,
+    [`/api/users/${userId}/summary?period=month`]: NO_SPENDING,
   };
 }
 

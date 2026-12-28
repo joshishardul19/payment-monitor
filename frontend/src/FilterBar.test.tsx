@@ -98,7 +98,8 @@ describe("Filter bar (FR-02)", () => {
     expect(screen.getByLabelText("Country")).toHaveValue("IN");
     expect(screen.getByLabelText("Status")).toHaveValue("failed");
     expect(screen.getByLabelText("From")).toHaveValue("2026-10-22");
-    expect(screen.getByLabelText("Category")).toHaveValue("");
+    // Look inside this card: the Spending card has a "Category" choice too.
+    expect(card.getByLabelText("Category")).toHaveValue("");
   });
 
   it("undoes the last filter with the Back button", async () => {

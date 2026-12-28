@@ -86,10 +86,10 @@ npm run dev
 ```
 
 Open <http://localhost:5173>. You should see a user dropdown, a **Recent
-transactions** card with 10 rows, and an **All transactions** table with
-filters. Pick **Ravi**, then the country **India**, to see his ₹ rows (his
-trip). The user and the filters are kept in the page's URL, so you can refresh,
-bookmark or share a view.
+transactions** card with 10 rows, a **Spending** card for a day, week or month,
+and an **All transactions** table with filters. Pick **Ravi**, then the country
+**India**, to see his ₹ rows (his trip). All your choices are kept in the page's
+URL, so you can refresh, bookmark or share a view.
 Vite forwards every `/api/...` request to the backend, so keep Terminal 1
 running. If it isn't, the page shows "Is the backend running?".
 

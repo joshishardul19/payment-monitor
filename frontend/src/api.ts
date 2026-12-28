@@ -11,6 +11,10 @@ export type TransactionOut = Schemas["TransactionOut"];
 export type OptionsOut = Schemas["OptionsOut"];
 // One choice in a dropdown.
 export type Option = Schemas["OptionOut"];
+export type SummaryOut = Schemas["SummaryOut"];
+// Spending in one currency.
+export type SpendingOut = Schemas["CurrencySpendingOut"];
+export type Period = Schemas["Period"]; // "day", "week" or "month"
 
 type TransactionQuery = NonNullable<
   operations["list_transactions_api_users__user_id__transactions_get"]["parameters"]["query"]
@@ -42,6 +46,19 @@ export function transactionsPath(
     }
   }
   return `/api/users/${userId}/transactions?${params.toString()}`;
+}
+
+/** `date` is any day in the period; "" means the newest one with data. */
+export function summaryPath(
+  userId: number,
+  period: string,
+  date: string,
+): string {
+  const params = new URLSearchParams({ period });
+  if (date) {
+    params.set("date", date);
+  }
+  return `/api/users/${userId}/summary?${params.toString()}`;
 }
 
 /** The backend answered, but with an error such as 404 or 422. */

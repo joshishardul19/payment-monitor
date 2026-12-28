@@ -1,6 +1,7 @@
 import { USERS_PATH, type UserOut } from "./api";
 import LoadMessage from "./LoadMessage";
 import RecentTransactions from "./RecentTransactions";
+import SpendingCard from "./SpendingCard";
 import TransactionList from "./TransactionList";
 import UserPicker from "./UserPicker";
 import { useJson } from "./useJson";
@@ -44,7 +45,11 @@ function App() {
           )}
           {user && (
             <>
-              <RecentTransactions userId={user.id} />
+              {/* Side by side on a wide screen, stacked on a narrow one. */}
+              <div className="grid items-start gap-6 lg:grid-cols-2">
+                <RecentTransactions userId={user.id} />
+                <SpendingCard userId={user.id} />
+              </div>
               <TransactionList userId={user.id} userName={user.name} />
             </>
           )}
