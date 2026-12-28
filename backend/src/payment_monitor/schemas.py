@@ -24,9 +24,15 @@ class AmountOut(BaseModel):
     display: str  # "₹250.50", formatted for the transaction's country
 
 
+class PaymentMethodOut(BaseModel):
+    key: str  # "apple_pay", for filtering
+    label: str  # "Apple Pay", for showing
+
+
 class LocationOut(BaseModel):
     country: str
     city: str
+    time_zone: str  # "Asia/Kolkata", to show occurred_at in local time
 
 
 class TransactionOut(BaseModel):
@@ -36,7 +42,7 @@ class TransactionOut(BaseModel):
     direction: Direction
     merchant_name: str
     category: str
-    payment_method: str
+    payment_method: PaymentMethodOut
     status: Status
     occurred_at: datetime  # UTC, sent as "2026-10-25T03:15:00Z"
     location: LocationOut

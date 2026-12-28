@@ -23,10 +23,14 @@ function transaction(
     direction: "debit",
     merchant_name: "Kopi Corner",
     category: "food_and_drink",
-    payment_method: "paynow",
+    payment_method: { key: "paynow", label: "PayNow" },
     status: "success",
     occurred_at: "2026-11-30T03:15:00Z",
-    location: { country: "SG", city: "Singapore" },
+    location: {
+      country: "SG",
+      city: "Singapore",
+      time_zone: "Asia/Singapore",
+    },
     ...changes,
   };
 }
@@ -34,8 +38,8 @@ function transaction(
 const CHAI_IN_BENGALURU: Partial<TransactionOut> = {
   merchant_name: "Chai Point",
   amount: { minor: 25050, currency: "INR", display: "₹250.50" },
-  payment_method: "upi",
-  location: { country: "IN", city: "Bengaluru" },
+  payment_method: { key: "upi", label: "UPI" },
+  location: { country: "IN", city: "Bengaluru", time_zone: "Asia/Kolkata" },
 };
 
 function transactionsUrl(userId: number): string {
@@ -134,6 +138,21 @@ describe("App", () => {
 
     expect(await screen.findByText("+$3,000.00")).toBeInTheDocument();
     expect(screen.getByText("failed")).toBeInTheDocument();
+  });
+
+  it("shows the payment method's label, not its key", async () => {
+    fakeBackend({
+      "/api/users": USERS,
+      [transactionsUrl(1)]: [
+        transaction(1, {
+          payment_method: { key: "apple_pay", label: "Apple Pay" },
+        }),
+      ],
+    });
+    render(<App />);
+
+    expect(await screen.findByText("Apple Pay")).toBeInTheDocument();
+    expect(screen.queryByText("apple_pay")).not.toBeInTheDocument();
   });
 
   it("shows an error when the backend doesn't answer", async () => {
