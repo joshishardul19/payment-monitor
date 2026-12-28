@@ -46,3 +46,19 @@ class TransactionOut(BaseModel):
     status: Status
     occurred_at: datetime  # UTC, sent as "2026-10-25T03:15:00Z"
     location: LocationOut
+
+
+class OptionOut(BaseModel):
+    """One choice in a dropdown."""
+
+    key: str  # "apple_pay", to send back as a filter
+    label: str  # "Apple Pay", for showing
+
+
+class OptionsOut(BaseModel):
+    # No statuses: they're fixed in code, so the frontend already has them in
+    # its generated types.
+    countries: list[OptionOut]
+    currencies: list[OptionOut]
+    payment_methods: list[OptionOut]
+    categories: list[OptionOut]

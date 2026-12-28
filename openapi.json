@@ -75,13 +75,35 @@
         }
       }
     },
+    "/api/options": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "List Options",
+        "description": "The choices for the filter dropdowns (FR-02). The same for every user.",
+        "operationId": "list_options_api_options_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/users/{user_id}/transactions": {
       "get": {
         "tags": [
           "users"
         ],
         "summary": "List Transactions",
-        "description": "One user's transactions, newest first. Never another user's (privacy).",
+        "description": "One user's transactions, newest first. Never another user's (privacy).\n\nDifferent filters narrow the result. Repeat a filter to widen it:\n`?status=failed&status=pending`. Dates are local to each transaction's country.",
         "operationId": "list_transactions_api_users__user_id__transactions_get",
         "parameters": [
           {
@@ -91,6 +113,105 @@
             "schema": {
               "type": "integer",
               "title": "User Id"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Country"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Currency"
+            }
+          },
+          {
+            "name": "payment_method",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Payment Method"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Status"
+              },
+              "default": [],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
             }
           },
           {
@@ -206,6 +327,65 @@
           "time_zone"
         ],
         "title": "LocationOut"
+      },
+      "OptionOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "OptionOut",
+        "description": "One choice in a dropdown."
+      },
+      "OptionsOut": {
+        "properties": {
+          "countries": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Countries"
+          },
+          "currencies": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Currencies"
+          },
+          "payment_methods": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Payment Methods"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Categories"
+          }
+        },
+        "type": "object",
+        "required": [
+          "countries",
+          "currencies",
+          "payment_methods",
+          "categories"
+        ],
+        "title": "OptionsOut"
       },
       "PaymentMethodOut": {
         "properties": {

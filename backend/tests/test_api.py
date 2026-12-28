@@ -1,4 +1,3 @@
-from collections.abc import Iterator
 from typing import Any
 
 import pytest
@@ -6,31 +5,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, select
 from sqlalchemy.orm import Session
 
-from payment_monitor.api import get_session
 from payment_monitor.countries import load_countries
-from payment_monitor.main import create_app
 from payment_monitor.models import Transaction, User
 from payment_monitor.money import Money
-from payment_monitor.seed import seed_database
 
 CONFIG = load_countries()
-
-
-@pytest.fixture
-def client(engine: Engine) -> Iterator[TestClient]:
-    """The real app, but every request uses the test's temporary database."""
-    with Session(engine) as session:
-        seed_database(session, CONFIG, seed=42)
-        session.commit()
-
-    def session_on_test_db() -> Iterator[Session]:
-        with Session(engine) as session:
-            yield session
-
-    app = create_app()
-    app.dependency_overrides[get_session] = session_on_test_db  # the one-line swap
-    with TestClient(app) as test_client:
-        yield test_client
 
 
 def user_id(engine: Engine, name: str) -> int:
