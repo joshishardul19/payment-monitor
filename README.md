@@ -71,9 +71,12 @@ uv run fastapi dev src/payment_monitor/main.py
 ```
 
 Open <http://127.0.0.1:8000/docs>. You should see the interactive API docs:
-`GET /health`, `GET /api/users`, `GET /api/options` and
-`GET /api/users/{user_id}/transactions`. The last one has filters, for example
-`?status=failed&status=pending&date_from=2026-10-22`.
+`GET /health`, `GET /api/users`, `GET /api/options` and, for one user:
+
+- `GET /api/users/{user_id}/transactions`, with filters, for example
+  `?status=failed&status=pending&date_from=2026-10-22`
+- `GET /api/users/{user_id}/summary`, spending for a day, week or month, for
+  example `?period=month&date=2026-10-15`
 
 **Terminal 2: frontend**
 

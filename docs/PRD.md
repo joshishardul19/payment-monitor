@@ -8,7 +8,7 @@ We will build a web app that shows each user's transactions in one widget, acros
 
 | Field | Value |
 | --- | --- |
-| Version | 0.5 |
+| Version | 0.6 |
 | Status | Approved (Dec 4, 2026) |
 | Product owner | @Shardul |
 | Platform | Web app for desktop and mobile browsers; the widget is a card on the dashboard |
@@ -146,6 +146,7 @@ Money is stored as a whole number of minor units together with its ISO 4217 curr
 - **Currency travels with the amount.** Code passes a `Money(amount_minor, currency)` value, never a bare number. Adding INR to SGD without converting first raises an error.
 - **Round once, at the end.** Conversion uses exact decimal arithmetic and rounds only when the final result is produced. The rounding rule is recorded in an Architecture Decision Record (ADR).
 - **Times in UTC.** `occurred_at` is stored in UTC and shown in the transaction country's time zone. A date filter uses the same local day, so it always matches the date on screen.
+- **What counts as spending.** Successful payments going out. Failed and pending payments don't count, and neither does incoming money.
 - **No sensitive identifiers.** Full card numbers, CVVs and unmasked UPI IDs are never stored or logged.
 
 **Example transaction (API response)**
@@ -330,6 +331,7 @@ The biggest risk is incorrect money arithmetic, so it is tested before any AI wo
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.6 | Dec 28, 2026 | Defined what counts as spending in summaries |
 | 0.5 | Dec 28, 2026 | Date filters use the local day where the payment happened. Categories and country labels added to the country config |
 | 0.4 | Dec 27, 2026 | M3 target moved from Jan 15 to Jan 20, 2027, because its first step finished 5 days late. Example API response updated: payment method label and time zone |
 | 0.3 | Dec 19, 2026 | M2 marked done; M3 target date set. Tools updated to match what was built: the backend formats money for display (ADR-0006), and dummy data uses our own seeded generator instead of Faker |

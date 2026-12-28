@@ -101,6 +101,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/{user_id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Summary
+         * @description One user's spending in a day, week or month (FR-04).
+         *
+         *     Only successful payments going out count. `date` is any day in the period;
+         *     without it, the period of the user's newest transaction is used.
+         */
+        get: operations["get_summary_api_users__user_id__summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -113,6 +136,17 @@ export interface components {
             currency: string;
             /** Display */
             display: string;
+        };
+        /**
+         * CurrencySpendingOut
+         * @description Spending in one currency. Both lists add up to `total` exactly.
+         */
+        CurrencySpendingOut: {
+            total: components["schemas"]["AmountOut"];
+            /** By Category */
+            by_category: components["schemas"]["SpendingGroupOut"][];
+            /** By Payment Method */
+            by_payment_method: components["schemas"]["SpendingGroupOut"][];
         };
         /**
          * Direction
@@ -162,10 +196,42 @@ export interface components {
             label: string;
         };
         /**
+         * Period
+         * @enum {string}
+         */
+        Period: "day" | "week" | "month";
+        /**
+         * SpendingGroupOut
+         * @description One line of a summary, e.g. everything spent on transport.
+         */
+        SpendingGroupOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            amount: components["schemas"]["AmountOut"];
+        };
+        /**
          * Status
          * @enum {string}
          */
         Status: "success" | "pending" | "failed";
+        /** SummaryOut */
+        SummaryOut: {
+            period: components["schemas"]["Period"];
+            /**
+             * Date From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date
+             */
+            date_to: string;
+            /** Spending */
+            spending: components["schemas"]["CurrencySpendingOut"][];
+        };
         /** TransactionOut */
         TransactionOut: {
             /** Id */
@@ -331,6 +397,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TransactionOut"][];
+                };
+            };
+            /** @description No user with this id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_summary_api_users__user_id__summary_get: {
+        parameters: {
+            query?: {
+                period?: components["schemas"]["Period"];
+                date?: string | null;
+            };
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryOut"];
                 };
             };
             /** @description No user with this id */
