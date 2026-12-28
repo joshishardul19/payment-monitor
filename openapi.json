@@ -257,6 +257,78 @@
           }
         }
       }
+    },
+    "/api/users/{user_id}/summary": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Get Summary",
+        "description": "One user's spending in a day, week or month (FR-04).\n\nOnly successful payments going out count. `date` is any day in the period;\nwithout it, the period of the user's newest transaction is used.",
+        "operationId": "get_summary_api_users__user_id__summary_get",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Period",
+              "default": "month"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No user with this id"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -283,6 +355,35 @@
           "display"
         ],
         "title": "AmountOut"
+      },
+      "CurrencySpendingOut": {
+        "properties": {
+          "total": {
+            "$ref": "#/components/schemas/AmountOut"
+          },
+          "by_category": {
+            "items": {
+              "$ref": "#/components/schemas/SpendingGroupOut"
+            },
+            "type": "array",
+            "title": "By Category"
+          },
+          "by_payment_method": {
+            "items": {
+              "$ref": "#/components/schemas/SpendingGroupOut"
+            },
+            "type": "array",
+            "title": "By Payment Method"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "by_category",
+          "by_payment_method"
+        ],
+        "title": "CurrencySpendingOut",
+        "description": "Spending in one currency. Both lists add up to `total` exactly."
       },
       "Direction": {
         "type": "string",
@@ -405,6 +506,38 @@
         ],
         "title": "PaymentMethodOut"
       },
+      "Period": {
+        "type": "string",
+        "enum": [
+          "day",
+          "week",
+          "month"
+        ],
+        "title": "Period"
+      },
+      "SpendingGroupOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/AmountOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "amount"
+        ],
+        "title": "SpendingGroupOut",
+        "description": "One line of a summary, e.g. everything spent on transport."
+      },
       "Status": {
         "type": "string",
         "enum": [
@@ -413,6 +546,38 @@
           "failed"
         ],
         "title": "Status"
+      },
+      "SummaryOut": {
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "date_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Date From"
+          },
+          "date_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Date To"
+          },
+          "spending": {
+            "items": {
+              "$ref": "#/components/schemas/CurrencySpendingOut"
+            },
+            "type": "array",
+            "title": "Spending"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "date_from",
+          "date_to",
+          "spending"
+        ],
+        "title": "SummaryOut"
       },
       "TransactionOut": {
         "properties": {

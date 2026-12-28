@@ -119,6 +119,14 @@ class CountryConfig(BaseModel):
         """Every currency in use, once each, even if countries share one."""
         return tuple(dict.fromkeys(c.currency for c in self.countries.values()))
 
+    def locale_for_currency(self, currency: str) -> str:
+        """How to format a total that isn't tied to one country, e.g. INR -> en-IN.
+
+        If countries share a currency, the last one in the file decides.
+        """
+        locales = {c.currency: c.locale for c in self.countries.values()}
+        return locales[currency]
+
     @model_validator(mode="after")
     def check_methods_are_defined(self) -> Self:
         # Needs both sections, so it runs after the fields are validated.

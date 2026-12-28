@@ -21,9 +21,11 @@ from payment_monitor.schemas import (
     OptionOut,
     OptionsOut,
     PaymentMethodOut,
+    SummaryOut,
     TransactionOut,
     UserOut,
 )
+from payment_monitor.summary import SummaryQuery, summarise_spending
 
 router = APIRouter(prefix="/api", tags=["users"])
 
@@ -97,8 +99,7 @@ def list_transactions(
     `?status=failed&status=pending`. Dates are local to each transaction's country.
     """
     check_known_values(filters, countries)
-    if session.get(User, user_id) is None:
-        raise HTTPException(status_code=404, detail=f"User {user_id} not found")
+    check_user_exists(session, user_id)
 
     query = (
         select(Transaction, Account.payment_method)
@@ -115,6 +116,33 @@ def list_transactions(
     ]
 
 
+@router.get(
+    "/users/{user_id}/summary",
+    responses={404: {"description": "No user with this id"}},
+)
+def get_summary(
+    user_id: int,
+    session: SessionDep,
+    countries: CountriesDep,
+    query: Annotated[SummaryQuery, Query()],
+) -> SummaryOut:
+    """One user's spending in a day, week or month (FR-04).
+
+    Only successful payments going out count. `date` is any day in the period;
+    without it, the period of the user's newest transaction is used.
+    """
+    check_user_exists(session, user_id)
+    return summarise_spending(session, user_id, query, countries)
+
+
+# --- Helpers ---------------------------------------------------------------------
+
+
+def check_user_exists(session: Session, user_id: int) -> None:
+    if session.get(User, user_id) is None:
+        raise HTTPException(status_code=404, detail=f"User {user_id} not found")
+
+
 def to_transaction_out(
     t: Transaction, method_key: str, countries: CountryConfig
 ) -> TransactionOut:
@@ -126,11 +154,7 @@ def to_transaction_out(
     return TransactionOut(
         id=t.id,
         user_id=t.user_id,
-        amount=AmountOut(
-            minor=money.amount_minor,
-            currency=money.currency,
-            display=money.format(country.locale),
-        ),
+        amount=AmountOut.from_money(money, country.locale),
         direction=t.direction,
         merchant_name=t.merchant_name,
         category=t.category,

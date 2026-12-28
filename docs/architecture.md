@@ -73,6 +73,15 @@ Solid lines exist from M2. Dashed lines arrive with the AI agent in M5.
 4. Dates mean the local day in each transaction's country, so each country
    gets its own start and end time in UTC.
 
+**Summing up spending (FR-04)**
+
+1. The frontend calls `GET /api/users/{user_id}/summary` with a period (day,
+   week or month) and any date inside it.
+2. The backend adds up the user's successful payments going out, using the same
+   local days as the filters.
+3. It returns one block per currency: a total, split by category and by payment
+   method. Both splits add up to the total exactly.
+
 **Converting a currency (FR-03)**
 
 1. The backend looks for a cached rate for that currency pair and date.
