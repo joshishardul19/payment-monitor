@@ -42,8 +42,19 @@ const CHAI_IN_BENGALURU: Partial<TransactionOut> = {
   location: { country: "IN", city: "Bengaluru", time_zone: "Asia/Kolkata" },
 };
 
-function transactionsUrl(userId: number): string {
-  return `/api/users/${userId}/transactions?limit=100`;
+/**
+ * What the backend answers for one user, newest first. The widget asks for 10
+ * rows and the table for 100, so each has its own URL.
+ */
+function transactionRoutes(
+  userId: number,
+  rows: TransactionOut[],
+): Record<string, unknown> {
+  const path = `/api/users/${userId}/transactions`;
+  return {
+    [`${path}?limit=10`]: rows.slice(0, 10),
+    [`${path}?limit=100`]: rows,
+  };
 }
 
 /**
@@ -68,6 +79,11 @@ afterEach(() => {
   vi.unstubAllGlobals(); // give the next test the real fetch back
 });
 
+/** The "Recent transactions" card. */
+function findWidget() {
+  return screen.findByRole("region", { name: "Recent transactions" });
+}
+
 describe("App", () => {
   it("shows the heading, and says when there are no users", async () => {
     fakeBackend({ "/api/users": [] });
@@ -79,36 +95,35 @@ describe("App", () => {
     expect(await screen.findByText(/no users yet/i)).toBeInTheDocument();
   });
 
-  it("starts with the first user's transactions", async () => {
-    fakeBackend({
-      "/api/users": USERS,
-      [transactionsUrl(1)]: [transaction(1, CHAI_IN_BENGALURU)],
-    });
+  it("shows an error when the backend doesn't answer", async () => {
+    fakeBackend({}); // every URL is a 404
     render(<App />);
 
-    expect(await screen.findByText("Chai Point")).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "User" })).toHaveValue("1");
-  });
-
-  it("asks for 100 transactions, so Ravi's India trip is included", async () => {
-    const fetchMock = fakeBackend({
-      "/api/users": USERS,
-      [transactionsUrl(1)]: [],
-    });
-    render(<App />);
-
-    await screen.findByText(/no transactions yet/i);
-    expect(fetchMock).toHaveBeenCalledWith(
-      "/api/users/1/transactions?limit=100",
-      expect.anything(),
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /could not load users/i,
     );
   });
 
-  it("shows Ravi's INR and SGD rows (the M2 exit gate)", async () => {
+  it("starts with the first user", async () => {
     fakeBackend({
       "/api/users": USERS,
-      [transactionsUrl(1)]: [],
-      [transactionsUrl(3)]: [transaction(3), transaction(3, CHAI_IN_BENGALURU)],
+      ...transactionRoutes(1, [transaction(1, CHAI_IN_BENGALURU)]),
+    });
+    render(<App />);
+
+    const widget = await findWidget();
+    expect(await within(widget).findByText("Chai Point")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "User" })).toHaveValue("1");
+  });
+
+  it("shows Ravi's INR and SGD rows after switching to Ravi", async () => {
+    fakeBackend({
+      "/api/users": USERS,
+      ...transactionRoutes(1, []),
+      ...transactionRoutes(3, [
+        transaction(3),
+        transaction(3, CHAI_IN_BENGALURU),
+      ]),
     });
     render(<App />);
 
@@ -121,46 +136,84 @@ describe("App", () => {
     expect(within(table).getByText("₹250.50")).toBeInTheDocument();
     expect(within(table).getByText("Bengaluru, IN")).toBeInTheDocument();
   });
+});
 
-  it("marks money coming in with + and shows failed payments", async () => {
+describe("Recent transactions (FR-01)", () => {
+  it("shows 10 rows, while the table shows them all", async () => {
+    const rows = Array.from({ length: 12 }, () => transaction(1));
+    fakeBackend({ "/api/users": USERS, ...transactionRoutes(1, rows) });
+    render(<App />);
+
+    const widget = await findWidget();
+    expect(await within(widget).findAllByRole("listitem")).toHaveLength(10);
+
+    const table = await screen.findByRole("table");
+    expect(within(table).getAllByRole("row")).toHaveLength(13); // 12 + header
+  });
+
+  it("shows each row in the local time of its own country", async () => {
+    // The same moment, 03:15 UTC, in two countries.
     fakeBackend({
       "/api/users": USERS,
-      [transactionsUrl(1)]: [
-        transaction(1, {
-          direction: "credit",
-          merchant_name: "Salary",
-          amount: { minor: 300000, currency: "SGD", display: "$3,000.00" },
-        }),
-        transaction(1, { status: "failed" }),
-      ],
+      ...transactionRoutes(1, [
+        transaction(1),
+        transaction(1, CHAI_IN_BENGALURU),
+      ]),
     });
     render(<App />);
 
-    expect(await screen.findByText("+$3,000.00")).toBeInTheDocument();
-    expect(screen.getByText("failed")).toBeInTheDocument();
+    const widget = await findWidget();
+    const [singapore, india] = await within(widget).findAllByRole("listitem");
+    expect(singapore).toHaveTextContent(/\b11:15\b.*Singapore/);
+    expect(india).toHaveTextContent(/\b0?8:45\b.*Bengaluru/);
   });
 
-  it("shows the payment method's label, not its key", async () => {
+  it("shows the amount with its currency, method label and status", async () => {
     fakeBackend({
       "/api/users": USERS,
-      [transactionsUrl(1)]: [
+      ...transactionRoutes(1, [
         transaction(1, {
           payment_method: { key: "apple_pay", label: "Apple Pay" },
         }),
-      ],
+      ]),
     });
     render(<App />);
 
-    expect(await screen.findByText("Apple Pay")).toBeInTheDocument();
-    expect(screen.queryByText("apple_pay")).not.toBeInTheDocument();
+    const row = await within(await findWidget()).findByRole("listitem");
+    expect(row).toHaveTextContent("$12.00 SGD");
+    expect(row).toHaveTextContent("Apple Pay");
+    expect(row).not.toHaveTextContent("apple_pay");
+    expect(row).toHaveTextContent("Success");
   });
 
-  it("shows an error when the backend doesn't answer", async () => {
-    fakeBackend({}); // every URL is a 404
+  it("marks money coming in with +", async () => {
+    fakeBackend({
+      "/api/users": USERS,
+      ...transactionRoutes(1, [
+        transaction(1, {
+          direction: "credit",
+          amount: { minor: 300000, currency: "SGD", display: "$3,000.00" },
+        }),
+      ]),
+    });
     render(<App />);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      /could not load users/i,
-    );
+    const widget = await findWidget();
+    expect(await within(widget).findByText("+$3,000.00")).toBeInTheDocument();
+  });
+
+  it("writes failed and pending as words, not only colours", async () => {
+    fakeBackend({
+      "/api/users": USERS,
+      ...transactionRoutes(1, [
+        transaction(1, { status: "failed" }),
+        transaction(1, { status: "pending" }),
+      ]),
+    });
+    render(<App />);
+
+    const widget = await findWidget();
+    expect(await within(widget).findByText("Failed")).toBeInTheDocument();
+    expect(within(widget).getByText("Pending")).toBeInTheDocument();
   });
 });

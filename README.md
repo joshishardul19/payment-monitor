@@ -80,8 +80,9 @@ cd frontend
 npm run dev
 ```
 
-Open <http://localhost:5173>. You should see a user dropdown and that user's
-latest transactions. Pick **Ravi** to see both ₹ (his India trip) and $ rows.
+Open <http://localhost:5173>. You should see a user dropdown, a **Recent
+transactions** card with 10 rows, and an **All transactions** table. Pick
+**Ravi** and scroll down the table to see his ₹ rows (his India trip).
 Vite forwards every `/api/...` request to the backend, so keep Terminal 1
 running. If it isn't, the page shows "Is the backend running?".
 

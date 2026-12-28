@@ -9,14 +9,16 @@ export type UserOut = Schemas["UserOut"];
 // `amount.display` is text to show. For sorting or maths use `amount.minor`.
 export type TransactionOut = Schemas["TransactionOut"];
 
-// 100 (the API's maximum), not the default 10: Ravi's India trip ended weeks
-// before his newest transactions, so 10 rows would show only SGD.
-export const TRANSACTION_LIMIT = 100;
+// The "Recent transactions" widget (FR-01).
+export const RECENT_LIMIT = 10;
+// The "All transactions" table: the most the API gives at once. Ravi's India
+// trip ended weeks before his newest transactions, so 10 would show only SGD.
+export const TABLE_LIMIT = 100;
 
 export const USERS_PATH = "/api/users";
 
-export function transactionsPath(userId: number): string {
-  return `/api/users/${userId}/transactions?limit=${TRANSACTION_LIMIT}`;
+export function transactionsPath(userId: number, limit: number): string {
+  return `/api/users/${userId}/transactions?limit=${limit}`;
 }
 
 /**

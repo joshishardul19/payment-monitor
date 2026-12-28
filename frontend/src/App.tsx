@@ -1,50 +1,55 @@
 import { useState } from "react";
 import { USERS_PATH, type UserOut } from "./api";
+import LoadMessage from "./LoadMessage";
+import RecentTransactions from "./RecentTransactions";
 import TransactionList from "./TransactionList";
 import UserPicker from "./UserPicker";
 import { useJson } from "./useJson";
 
 function App() {
-  return (
-    <main>
-      <h1>Payment Monitor</h1>
-      <Users />
-    </main>
-  );
-}
-
-function Users() {
   const users = useJson<UserOut[]>(USERS_PATH);
   const [chosenId, setChosenId] = useState<number | null>(null);
 
-  if (users.status === "loading") {
-    return <p>Loading users…</p>;
-  }
-  if (users.status === "error") {
-    return (
-      <p role="alert">
-        Could not load users ({users.message}). Is the backend running?
-      </p>
-    );
-  }
-
+  const allUsers = users.status === "done" ? users.data : [];
   // Until someone picks from the dropdown, show the first user.
   const user: UserOut | undefined =
-    users.data.find((u) => u.id === chosenId) ?? users.data[0];
-  if (user === undefined) {
-    return (
-      <p>
-        No users yet. In backend/, run{" "}
-        <code>uv run payment-monitor seed --seed 42</code>
-      </p>
-    );
-  }
+    allUsers.find((u) => u.id === chosenId) ?? allUsers[0];
 
   return (
-    <>
-      <UserPicker users={users.data} value={user.id} onChange={setChosenId} />
-      <TransactionList userId={user.id} userName={user.name} />
-    </>
+    <div className="min-h-svh bg-gray-50 text-gray-600 dark:bg-gray-950 dark:text-gray-400">
+      <div className="mx-auto max-w-5xl px-4 pb-12">
+        <header className="flex flex-wrap items-center justify-between gap-4 py-6">
+          <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
+            Payment Monitor
+          </h1>
+          {user && (
+            <UserPicker
+              users={allUsers}
+              value={user.id}
+              onChange={setChosenId}
+            />
+          )}
+        </header>
+
+        <main className="grid gap-6">
+          {users.status !== "done" && (
+            <LoadMessage state={users} what="users" />
+          )}
+          {users.status === "done" && !user && (
+            <p>
+              No users yet. In backend/, run{" "}
+              <code>uv run payment-monitor seed --seed 42</code>
+            </p>
+          )}
+          {user && (
+            <>
+              <RecentTransactions userId={user.id} />
+              <TransactionList userId={user.id} userName={user.name} />
+            </>
+          )}
+        </main>
+      </div>
+    </div>
   );
 }
 
