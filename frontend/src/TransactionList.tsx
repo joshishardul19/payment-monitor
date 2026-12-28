@@ -1,44 +1,95 @@
 import Amount from "./Amount";
-import { TABLE_LIMIT, transactionsPath, type TransactionOut } from "./api";
+import {
+  TABLE_LIMIT,
+  transactionsPath,
+  type Filters,
+  type TransactionOut,
+} from "./api";
 import Card from "./Card";
+import FilterBar from "./FilterBar";
+import { datesInWrongOrder, hasFilters, readFilters } from "./filters";
 import { formatLocalTime } from "./format";
 import LoadMessage from "./LoadMessage";
 import StatusBadge from "./StatusBadge";
 import { useJson } from "./useJson";
+import { useSearchParams } from "./useSearchParams";
 
 interface Props {
   userId: number;
   userName: string;
 }
 
-/** The longer table. Step 4 adds the filters here. */
+/** The longer table, with its filters (FR-02). */
 function TransactionList({ userId, userName }: Props) {
+  const filters = readFilters(useSearchParams());
+
   return (
     <Card title="All transactions">
-      <TransactionTable userId={userId} userName={userName} />
+      <FilterBar filters={filters} />
+      {datesInWrongOrder(filters) ? (
+        <ErrorMessage>The start date is after the end date.</ErrorMessage>
+      ) : (
+        <TransactionTable
+          userId={userId}
+          userName={userName}
+          filters={filters}
+        />
+      )}
     </Card>
   );
 }
 
-function TransactionTable({ userId, userName }: Props) {
+function ErrorMessage({ children }: { children: string }) {
+  return (
+    <p role="alert" className="text-red-700 dark:text-red-400">
+      {children}
+    </p>
+  );
+}
+
+function TransactionTable({
+  userId,
+  userName,
+  filters,
+}: Props & { filters: Filters }) {
   const transactions = useJson<TransactionOut[]>(
-    transactionsPath(userId, TABLE_LIMIT),
+    transactionsPath(userId, TABLE_LIMIT, filters),
   );
 
+  // 422: the backend is fine, but it refused a filter. The dropdowns can't cause
+  // this, so it came from an old or mistyped link.
+  if (transactions.status === "error" && transactions.httpStatus === 422) {
+    return (
+      <ErrorMessage>
+        This link has a filter that isn't valid. Choose “Clear filters” to start
+        again.
+      </ErrorMessage>
+    );
+  }
   if (transactions.status !== "done") {
     return <LoadMessage state={transactions} what="transactions" />;
   }
-  if (transactions.data.length === 0) {
-    return <p>No transactions yet.</p>;
+  const count = transactions.data.length;
+  if (count === 0) {
+    return (
+      <p>
+        {hasFilters(filters)
+          ? "No transactions match these filters."
+          : "No transactions yet."}
+      </p>
+    );
   }
 
+  const what = `${userName}'s ${hasFilters(filters) ? "matching " : ""}transactions`;
   const cell = "px-3 py-2";
   return (
     // On a narrow phone the table scrolls sideways, not the whole page.
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
         <caption className="mb-2 text-left">
-          {`${userName}'s latest ${transactions.data.length} transactions`}
+          {count < TABLE_LIMIT
+            ? `${what}: ${count}`
+            : `${what}: showing the newest ${count}. There may be older ones.`}
         </caption>
         <thead className="text-gray-900 dark:text-gray-100">
           <tr>

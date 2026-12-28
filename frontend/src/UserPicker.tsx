@@ -1,4 +1,5 @@
 import type { UserOut } from "./api";
+import { FIELD_STYLE } from "./styles";
 
 interface Props {
   users: UserOut[];
@@ -16,7 +17,7 @@ function UserPicker({ users, value, onChange }: Props) {
         onChange={(event) => {
           onChange(Number(event.target.value));
         }}
-        className="rounded-md border border-gray-400 bg-white px-2 py-1 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100"
+        className={FIELD_STYLE}
       >
         {users.map((user) => (
           <option key={user.id} value={user.id}>

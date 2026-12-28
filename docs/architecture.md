@@ -66,8 +66,9 @@ Solid lines exist from M2. Dashed lines arrive with the AI agent in M5.
 
 1. The frontend calls `GET /api/options` for the dropdown choices, which come
    from the country config.
-2. It sends the chosen filters as query parameters, for example
-   `?status=failed&status=pending&date_from=2026-10-22`.
+2. The chosen filters are kept in the page's URL, so a refresh or a link shows
+   the same view. The frontend sends them on as query parameters, for example
+   `?status=failed&date_from=2026-10-22`.
 3. The backend rejects unknown values (422), then filters in the database.
 4. Dates mean the local day in each transaction's country, so each country
    gets its own start and end time in UTC.
