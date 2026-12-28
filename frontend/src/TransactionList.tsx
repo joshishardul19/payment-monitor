@@ -1,66 +1,94 @@
-import { transactionsPath, type TransactionOut } from "./api";
+import Amount from "./Amount";
+import { TABLE_LIMIT, transactionsPath, type TransactionOut } from "./api";
+import Card from "./Card";
+import { formatLocalTime } from "./format";
+import LoadMessage from "./LoadMessage";
+import StatusBadge from "./StatusBadge";
 import { useJson } from "./useJson";
-
-// `undefined` = the browser's own language and time zone.
-// (M3 Step 2 shows each row in its own local time, using location.time_zone.)
-const dateTime = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
 
 interface Props {
   userId: number;
   userName: string;
 }
 
+/** The longer table. Step 4 adds the filters here. */
 function TransactionList({ userId, userName }: Props) {
-  const transactions = useJson<TransactionOut[]>(transactionsPath(userId));
+  return (
+    <Card title="All transactions">
+      <TransactionTable userId={userId} userName={userName} />
+    </Card>
+  );
+}
 
-  if (transactions.status === "loading") {
-    return <p>Loading transactions…</p>;
-  }
-  if (transactions.status === "error") {
-    return (
-      <p role="alert">
-        Could not load transactions ({transactions.message}). Is the backend
-        running?
-      </p>
-    );
+function TransactionTable({ userId, userName }: Props) {
+  const transactions = useJson<TransactionOut[]>(
+    transactionsPath(userId, TABLE_LIMIT),
+  );
+
+  if (transactions.status !== "done") {
+    return <LoadMessage state={transactions} what="transactions" />;
   }
   if (transactions.data.length === 0) {
     return <p>No transactions yet.</p>;
   }
 
+  const cell = "px-3 py-2";
   return (
-    <table className="transactions">
-      <caption>{`${userName}'s latest ${transactions.data.length} transactions`}</caption>
-      <thead>
-        <tr>
-          <th scope="col">When</th>
-          <th scope="col">Merchant</th>
-          <th scope="col" className="amount">
-            Amount
-          </th>
-          <th scope="col">Method</th>
-          <th scope="col">Status</th>
-          <th scope="col">Where</th>
-        </tr>
-      </thead>
-      <tbody>
-        {transactions.data.map((t) => (
-          <tr key={t.id}>
-            <td>{dateTime.format(new Date(t.occurred_at))}</td>
-            <td>{t.merchant_name}</td>
-            <td className={`amount ${t.direction}`}>
-              {`${t.direction === "credit" ? "+" : ""}${t.amount.display}`}
-            </td>
-            <td>{t.payment_method.label}</td>
-            <td className={`status-${t.status}`}>{t.status}</td>
-            <td>{`${t.location.city}, ${t.location.country}`}</td>
+    // On a narrow phone the table scrolls sideways, not the whole page.
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-sm">
+        <caption className="mb-2 text-left">
+          {`${userName}'s latest ${transactions.data.length} transactions`}
+        </caption>
+        <thead className="text-gray-900 dark:text-gray-100">
+          <tr>
+            <th scope="col" className={cell}>
+              Local time
+            </th>
+            <th scope="col" className={cell}>
+              Where
+            </th>
+            <th scope="col" className={cell}>
+              Merchant
+            </th>
+            <th scope="col" className={cell}>
+              Method
+            </th>
+            <th scope="col" className={cell}>
+              Status
+            </th>
+            <th scope="col" className={`${cell} text-right`}>
+              Amount
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {transactions.data.map((t) => (
+            <tr
+              key={t.id}
+              className="border-t border-gray-200 dark:border-gray-800"
+            >
+              <td className={`${cell} whitespace-nowrap`}>
+                <time dateTime={t.occurred_at}>
+                  {formatLocalTime(t.occurred_at, t.location.time_zone)}
+                </time>
+              </td>
+              <td className={cell}>
+                {`${t.location.city}, ${t.location.country}`}
+              </td>
+              <td className={cell}>{t.merchant_name}</td>
+              <td className={cell}>{t.payment_method.label}</td>
+              <td className={cell}>
+                <StatusBadge status={t.status} />
+              </td>
+              <td className={`${cell} text-right`}>
+                <Amount transaction={t} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
