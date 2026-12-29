@@ -4,22 +4,37 @@ import { getJson, HttpError } from "./api";
 export type FetchState<T> =
   | { status: "loading" }
   // httpStatus is missing when there was no answer at all.
-  | { status: "error"; message: string; httpStatus?: number }
-  | { status: "done"; data: T };
+  | {
+      status: "error";
+      message: string;
+      httpStatus?: number;
+      retry: () => void;
+    }
+  // isOld: this is the previous answer, shown while the new one loads.
+  | { status: "done"; data: T; isOld: boolean };
 
-type Settled<T> = Exclude<FetchState<T>, { status: "loading" }>;
+/** The last answer we got, and which request it belongs to. */
+interface Answer<T> {
+  path: string;
+  attempt: number;
+  owner: number | undefined;
+  result:
+    { ok: true; data: T } | { ok: false; message: string; httpStatus?: number };
+}
 
 /**
  * Load JSON from `path`, and load again whenever `path` changes.
  *
  * "loading" is never stored, it is worked out: if the last answer we have is
- * for a different path (or there is none yet), we are still loading.
+ * for a different request (or there is none yet), we are still loading.
+ *
+ * `owner` is the id of the user whose data this is. With it, the old data stays
+ * on screen while new data for the SAME user loads, so the page doesn't jump.
+ * Data of one user is never shown for another. Without it, old data always goes.
  */
-export function useJson<T>(path: string): FetchState<T> {
-  const [answer, setAnswer] = useState<{
-    path: string;
-    state: Settled<T>;
-  } | null>(null);
+export function useJson<T>(path: string, owner?: number): FetchState<T> {
+  const [attempt, setAttempt] = useState(1); // "Try again" adds one
+  const [answer, setAnswer] = useState<Answer<T> | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -27,7 +42,7 @@ export function useJson<T>(path: string): FetchState<T> {
     getJson<T>(path, controller.signal).then(
       (data) => {
         if (!controller.signal.aborted) {
-          setAnswer({ path, state: { status: "done", data } });
+          setAnswer({ path, attempt, owner, result: { ok: true, data } });
         }
       },
       (error: unknown) => {
@@ -36,7 +51,12 @@ export function useJson<T>(path: string): FetchState<T> {
             error instanceof Error ? error.message : String(error);
           const httpStatus =
             error instanceof HttpError ? error.status : undefined;
-          setAnswer({ path, state: { status: "error", message, httpStatus } });
+          setAnswer({
+            path,
+            attempt,
+            owner,
+            result: { ok: false, message, httpStatus },
+          });
         }
       },
     );
@@ -46,7 +66,29 @@ export function useJson<T>(path: string): FetchState<T> {
     return () => {
       controller.abort();
     };
-  }, [path]);
+  }, [path, attempt, owner]);
 
-  return answer?.path === path ? answer.state : { status: "loading" };
+  if (answer === null) {
+    return { status: "loading" };
+  }
+
+  const { result } = answer;
+  const isCurrent =
+    answer.path === path &&
+    answer.attempt === attempt &&
+    answer.owner === owner;
+
+  if (isCurrent && !result.ok) {
+    return {
+      status: "error",
+      message: result.message,
+      httpStatus: result.httpStatus,
+      retry: () => setAttempt((n) => n + 1),
+    };
+  }
+  const canStay = owner !== undefined && answer.owner === owner;
+  if (result.ok && (isCurrent || canStay)) {
+    return { status: "done", data: result.data, isOld: !isCurrent };
+  }
+  return { status: "loading" };
 }

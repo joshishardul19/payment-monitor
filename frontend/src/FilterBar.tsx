@@ -6,7 +6,7 @@ import {
   type OptionsOut,
 } from "./api";
 import { NO_FILTERS } from "./filters";
-import LoadMessage from "./LoadMessage";
+import LoadError from "./LoadError";
 import { STATUS_OPTIONS } from "./status";
 import { FIELD_STYLE } from "./styles";
 import { useJson } from "./useJson";
@@ -24,7 +24,7 @@ function FilterBar({ filters }: { filters: Filters }) {
   return (
     <div role="group" aria-label="Filters" className="mb-5 grid gap-3">
       {options.status === "error" && (
-        <LoadMessage state={options} what="filter choices" />
+        <LoadError state={options} what="filter choices" />
       )}
       <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-4">
         <FilterSelect
