@@ -9,7 +9,7 @@ import {
 import Card from "./Card";
 import ErrorMessage from "./ErrorMessage";
 import { formatDateRange, shiftDays } from "./format";
-import LoadMessage from "./LoadMessage";
+import LoadError from "./LoadError";
 import { FIELD_STYLE } from "./styles";
 import { useJson, type FetchState } from "./useJson";
 import { setSearchParams, useSearchParams } from "./useSearchParams";
@@ -46,8 +46,12 @@ function SpendingCard({ userId }: { userId: number }) {
       ? "payment_method"
       : "category";
 
-  const state = useJson<SummaryOut>(summaryPath(userId, period, date));
-  const summary = state.status === "done" ? state.data : null;
+  const state = useJson<SummaryOut>(
+    summaryPath(userId, period, date),
+    userId, // keep the old amounts while new ones load, but only for this user
+  );
+  // Previous and Next need the dates of the newest answer, not of an old one.
+  const summary = state.status === "done" && !state.isOld ? state.data : null;
 
   function showLatest() {
     const changes: Record<string, string> = { summary_date: "" };
@@ -124,22 +128,29 @@ function Summary({
       </ErrorMessage>
     );
   }
-  if (state.status !== "done") {
-    return <LoadMessage state={state} what="spending" />;
-  }
 
-  const { date_from, date_to, spending } = state.data;
+  const summary = state.status === "done" ? state.data : null;
+  const isOld = state.status === "done" && state.isOld;
   return (
     <>
-      <p className="mb-3 font-medium text-gray-900 dark:text-gray-100">
-        {formatDateRange(date_from, date_to)}
-      </p>
-      {spending.length === 0 ? (
-        <p>No spending in this period.</p>
-      ) : (
+      {/* Always here, so screen readers announce every change inside it. */}
+      <div role="status" className="mb-3">
+        {state.status === "loading" && <p>Loading spending…</p>}
+        {summary && (
+          <p className="font-medium text-gray-900 dark:text-gray-100">
+            {formatDateRange(summary.date_from, summary.date_to)}
+          </p>
+        )}
+        {summary?.spending.length === 0 && <p>No spending in this period.</p>}
+      </div>
+      {state.status === "error" && <LoadError state={state} what="spending" />}
+      {summary && summary.spending.length > 0 && (
         // As many columns as fit: two currencies sit side by side.
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-6">
-          {spending.map((s) => (
+        <div
+          aria-busy={isOld}
+          className={`grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-6 ${isOld ? "opacity-60" : ""}`}
+        >
+          {summary.spending.map((s) => (
             <SpendingTable
               key={s.total.currency}
               spending={s}

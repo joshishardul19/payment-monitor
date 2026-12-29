@@ -60,6 +60,54 @@ export const CHAI_IN_BENGALURU: Partial<TransactionOut> = {
   location: { country: "IN", city: "Bengaluru", time_zone: "Asia/Kolkata" },
 };
 
+/** A month of spending in two currencies. */
+export const NOVEMBER: SummaryOut = {
+  period: "month",
+  date_from: "2026-11-01",
+  date_to: "2026-11-30",
+  spending: [
+    {
+      total: { minor: 100646, currency: "INR", display: "₹1,006.46" },
+      by_category: [
+        {
+          key: "food_and_drink",
+          label: "Food & drink",
+          amount: { minor: 90000, currency: "INR", display: "₹900.00" },
+        },
+        {
+          key: "transport",
+          label: "Transport",
+          amount: { minor: 10646, currency: "INR", display: "₹106.46" },
+        },
+      ],
+      by_payment_method: [
+        {
+          key: "upi",
+          label: "UPI",
+          amount: { minor: 100646, currency: "INR", display: "₹1,006.46" },
+        },
+      ],
+    },
+    {
+      total: { minor: 162976, currency: "SGD", display: "$1,629.76" },
+      by_category: [
+        {
+          key: "groceries",
+          label: "Groceries",
+          amount: { minor: 162976, currency: "SGD", display: "$1,629.76" },
+        },
+      ],
+      by_payment_method: [
+        {
+          key: "paynow",
+          label: "PayNow",
+          amount: { minor: 162976, currency: "SGD", display: "$1,629.76" },
+        },
+      ],
+    },
+  ],
+};
+
 const NO_SPENDING: SummaryOut = {
   period: "month",
   date_from: "2026-11-01",
@@ -84,6 +132,9 @@ export function transactionRoutes(
   };
 }
 
+/** Use this as a route's answer, and the request stays "loading" for ever. */
+export const NEVER = Symbol("never answers");
+
 /**
  * Replace the browser's fetch with a fake backend: each URL in `routes`
  * answers 200 with that JSON, and so does /api/options. Any other URL answers
@@ -95,6 +146,9 @@ export function fakeBackend(routes: Record<string, unknown>, otherwise = 404) {
     ...routes,
   };
   const fetchMock = vi.fn((url: string) => {
+    if (answers[url] === NEVER) {
+      return new Promise<Response>(() => {});
+    }
     const known = url in answers;
     return Promise.resolve({
       ok: known,

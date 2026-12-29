@@ -57,8 +57,11 @@ describe("Filter bar (FR-02)", () => {
     await choose("Country", "IN");
 
     expect(window.location.search).toBe("?country=IN");
-    expect(await card.findByText("Chai Point")).toBeInTheDocument();
-    expect(card.queryByText("Kopi Corner")).not.toBeInTheDocument();
+    // The old rows stay until the new ones arrive, so wait for them to go.
+    await waitFor(() => {
+      expect(card.queryByText("Kopi Corner")).not.toBeInTheDocument();
+    });
+    expect(card.getByText("Chai Point")).toBeInTheDocument();
   });
 
   it("does not change the Recent transactions widget", async () => {
@@ -112,7 +115,9 @@ describe("Filter bar (FR-02)", () => {
     const card = await findTableCard();
     await card.findByRole("option", { name: "India" });
     await choose("Country", "IN");
-    await card.findByText("Chai Point");
+    await waitFor(() => {
+      expect(card.queryByText("Kopi Corner")).not.toBeInTheDocument();
+    });
 
     window.history.back();
 

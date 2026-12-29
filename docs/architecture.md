@@ -95,7 +95,8 @@ Solid lines exist from M2. Dashed lines arrive with the AI agent in M5.
   end ([ADR-0004](adr/0004-money-as-integer-minor-units.md)).
 - **Time:** stored in UTC; shown, and filtered by day, in the transaction
   country's time zone.
-- **Privacy:** every query is scoped to the current user; tests check this.
+- **Privacy:** every query is scoped to the current user. One test checks every
+  user endpoint, including new ones (`backend/tests/test_privacy.py`).
 - **Secrets:** API keys live in `.env`, which is never committed.
 - **Country rules:** come from `config/countries.yaml`, never from
   `if country == ...` in code.

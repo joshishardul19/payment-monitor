@@ -2,7 +2,7 @@ import Amount from "./Amount";
 import { RECENT_LIMIT, transactionsPath, type TransactionOut } from "./api";
 import Card from "./Card";
 import { formatLocalTime } from "./format";
-import LoadMessage from "./LoadMessage";
+import LoadError from "./LoadError";
 import StatusBadge from "./StatusBadge";
 import { useJson } from "./useJson";
 
@@ -20,41 +20,56 @@ function RecentRows({ userId }: { userId: number }) {
     transactionsPath(userId, RECENT_LIMIT),
   );
 
-  if (transactions.status !== "done") {
-    return <LoadMessage state={transactions} what="transactions" />;
-  }
-  if (transactions.data.length === 0) {
-    return <p>No transactions yet.</p>;
+  const rows = transactions.status === "done" ? transactions.data : [];
+
+  let message = "";
+  if (transactions.status === "loading") {
+    message = "Loading transactions…";
+  } else if (transactions.status === "done" && rows.length === 0) {
+    message = "No transactions yet.";
   }
 
   return (
-    // role="list": Safari stops announcing a list once its bullets are removed.
-    <ul role="list" className="divide-y divide-gray-200 dark:divide-gray-800">
-      {transactions.data.map((t) => (
-        <li key={t.id} className="flex justify-between gap-4 py-3">
-          <div>
-            <p className="font-medium text-gray-900 dark:text-gray-100">
-              {t.merchant_name}
-            </p>
-            <p className="text-sm">
-              {t.payment_method.label} ·{" "}
-              <time dateTime={t.occurred_at}>
-                {formatLocalTime(t.occurred_at, t.location.time_zone)}
-              </time>{" "}
-              · {t.location.city}
-            </p>
-          </div>
-          <div className="text-right">
-            <p>
-              <Amount transaction={t} />
-            </p>
-            <p>
-              <StatusBadge status={t.status} />
-            </p>
-          </div>
-        </li>
-      ))}
-    </ul>
+    <>
+      {/* Always here, even when empty: screen readers announce a change inside
+          a status line, but can miss one that has only just appeared. */}
+      <p role="status">{message}</p>
+      {transactions.status === "error" && (
+        <LoadError state={transactions} what="transactions" />
+      )}
+      {rows.length > 0 && (
+        // role="list": Safari stops announcing a list once its bullets are gone.
+        <ul
+          role="list"
+          className="divide-y divide-gray-200 dark:divide-gray-800"
+        >
+          {rows.map((t) => (
+            <li key={t.id} className="flex justify-between gap-4 py-3">
+              <div>
+                <p className="font-medium text-gray-900 dark:text-gray-100">
+                  {t.merchant_name}
+                </p>
+                <p className="text-sm">
+                  {t.payment_method.label} ·{" "}
+                  <time dateTime={t.occurred_at}>
+                    {formatLocalTime(t.occurred_at, t.location.time_zone)}
+                  </time>{" "}
+                  · {t.location.city}
+                </p>
+              </div>
+              <div className="text-right">
+                <p>
+                  <Amount transaction={t} />
+                </p>
+                <p>
+                  <StatusBadge status={t.status} />
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 

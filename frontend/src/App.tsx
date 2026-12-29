@@ -1,5 +1,5 @@
 import { USERS_PATH, type UserOut } from "./api";
-import LoadMessage from "./LoadMessage";
+import LoadError from "./LoadError";
 import RecentTransactions from "./RecentTransactions";
 import SpendingCard from "./SpendingCard";
 import TransactionList from "./TransactionList";
@@ -34,9 +34,8 @@ function App() {
         </header>
 
         <main className="grid gap-6">
-          {users.status !== "done" && (
-            <LoadMessage state={users} what="users" />
-          )}
+          {users.status === "loading" && <p role="status">Loading users…</p>}
+          {users.status === "error" && <LoadError state={users} what="users" />}
           {users.status === "done" && !user && (
             <p>
               No users yet. In backend/, run{" "}
